@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { WireframeGlobe } from "@/components/ui/wireframe-globe";
 
 /**
@@ -8,6 +8,11 @@ import { WireframeGlobe } from "@/components/ui/wireframe-globe";
  * Products. Heading and country list on top, a large wireframe globe at the bottom middle, zoomed on the MENA region
  * and swaying slowly. Hovering, focusing or tapping a country turns the globe to it, brightens it and its cities.
  * Facts: "Company facts" slide (sales deck slide 4). CITIX MENA only: the UAE and Oman.
+ *
+ * Reveal (Wassim, 21 Nov 2026), same pattern as the product cards: when the section first scrolls into view the
+ * heading lines fade up one after another, the country rows slide in from the end side, then the globe rises from
+ * below like a planet over the horizon. Armed only if the section starts below the fold and motion is allowed, so
+ * nothing is ever left hidden; it plays once.
  */
 type Country = { id: CountryId; name: string; cities: string; stat: string };
 type Props = { eyebrow: string; title: string; sub: string; hint: string; globeLabel: string; countries: Country[] };
@@ -34,6 +39,25 @@ const ZOOM = 1.55;
 
 export default function NetworkSection({ eyebrow, title, sub, hint, globeLabel, countries }: Props) {
   const [active, setActive] = useState<CountryId | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [reveal, setReveal] = useState<"off" | "armed" | "in">("off");
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.8) return;
+    setReveal("armed");
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setReveal("in");
+          io.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const markers = useMemo(
     () =>
@@ -45,7 +69,12 @@ export default function NetworkSection({ eyebrow, title, sub, hint, globeLabel, 
   const focus = active ? PLACES[active].cities[0] : null;
 
   return (
-    <section className="network" aria-labelledby="network-title">
+    <section
+      ref={sectionRef}
+      className="network"
+      data-reveal={reveal === "off" ? undefined : reveal}
+      aria-labelledby="network-title"
+    >
       <div className="network-inner">
         <div className="network-text">
           <p className="network-eyebrow">{eyebrow}</p>
@@ -57,8 +86,8 @@ export default function NetworkSection({ eyebrow, title, sub, hint, globeLabel, 
 
         <div className="network-side">
           <ul className="network-list" onMouseLeave={() => setActive(null)}>
-            {countries.map((c) => (
-              <li key={c.id}>
+            {countries.map((c, i) => (
+              <li key={c.id} style={{ "--i": i } as CSSProperties}>
                 <button
                   type="button"
                   className="network-country"
