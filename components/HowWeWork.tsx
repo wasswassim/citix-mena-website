@@ -1,69 +1,42 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 
 /**
- * How we work (Wassim, 18 Nov 2026, v2): the four steps from the company documents (sales deck and company profile,
- * see lib/i18n.ts) as a stack of CITIX widget cards. Motion idea taken from the 21st.dev "Stacking Cards" pattern
- * (cards pin and the ones underneath shrink back as the next lands), rebuilt here without its code.
+ * How we work (v3, Wassim, 21 Nov 2026): layout and motion modelled on the "How we work" section of trionn.com/services
+ * (studied in the browser; code our own). A light section with a small label column, a large heading and the four
+ * steps from the company documents (lib/i18n.ts) in columns over a baseline with "+" marks at each column edge.
  *
- * Desktop: the heading and a step index sit pinned on the start side; the cards pile up on the end side. Each card is
- * a smartboard widget (dark screen, graphite tiles, Pulse Red chevron discs) carrying the full step copy as real HTML.
- * Mobile: one column, the cards still stack. Reduced motion: the cards simply follow each other, nothing pins.
+ * Motion (desktop, motion allowed): the section pins for three screens of scroll.
+ *  - in: the heading letters darken one after another as the section arrives (time-based, once revealed);
+ *  - scrub: the baseline draws from mark to mark, a turning "x" at its tip; each step fades in as the line reaches it;
+ *  - out: black horizontal blinds of uneven height close over the section from the bottom up, ending on the black of
+ *    the contact section that follows.
+ * Phones and reduced motion: nothing pins, the steps are simply shown.
  */
-type Step = { title: string; text: string; rows: [string, string] };
-type Props = { eyebrow: string; title: string; sub: string; steps: Step[]; rtl: boolean };
+type Step = { title: string; text: string };
+type Props = { eyebrow: string; title: string; sub: string; stepLabel: string; steps: Step[]; rtl: boolean };
 
-type Icon = "pin" | "cube" | "sun" | "eye";
-const ICONS: Icon[] = ["pin", "cube", "sun", "eye"];
+// blinds: heights in % of the screen (sum 100), drawn bottom-up with a little jitter
+const BLINDS = [5, 9, 3, 12, 6, 4, 10, 7, 3, 11, 5, 8, 4, 13];
+const JITTER = [0.1, 0.02, 0.14, 0.05, 0.12, 0, 0.09, 0.03, 0.15, 0.06, 0.11, 0.01, 0.13, 0.04];
 
-function StepIcon({ name }: { name: Icon }) {
-  const line = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-  return (
-    <svg className="how-icon" viewBox="0 0 48 48" aria-hidden="true">
-      {name === "pin" && (
-        <>
-          <path {...line} d="M24 43s-13-13.4-13-23a13 13 0 0 1 26 0c0 9.6-13 23-13 23z" />
-          <circle cx="24" cy="20" r="4.6" fill="var(--pulse)" />
-        </>
-      )}
-      {name === "cube" && (
-        <>
-          <path d="M24 6l15 8-15 8-15-8z" fill="var(--pulse)" />
-          <path {...line} d="M9 14v18l15 9 15-9V14M24 22v19" />
-        </>
-      )}
-      {name === "sun" && (
-        <>
-          <circle cx="24" cy="24" r="7.5" fill="var(--pulse)" />
-          <path {...line} d="M24 6v6M24 36v6M6 24h6M36 24h6M11.3 11.3l4.2 4.2M32.5 32.5l4.2 4.2M11.3 36.7l4.2-4.2M32.5 15.5l4.2-4.2" />
-        </>
-      )}
-      {name === "eye" && (
-        <>
-          <path {...line} d="M4 24s7.3-12 20-12 20 12 20 12-7.3 12-20 12S4 24 4 24z" />
-          <circle cx="24" cy="24" r="6.5" fill="var(--pulse)" />
-        </>
-      )}
-    </svg>
-  );
-}
+// share of the pinned scroll: steps draw over [STEPS_FROM, STEPS_TO], blinds close over [OUT_FROM, 1]
+const STEPS_FROM = 0.04;
+const STEPS_TO = 0.78;
+const OUT_FROM = 0.84;
+// after the blinds have closed the section stays pinned for HOW_HOLD of a screen more (CSS height); the contact
+// section fades in during it, so scrolling back up from the contact has room before the blinds reopen
+export const HOW_HOLD = 0.25;
 
-function Chevron() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-export default function HowWeWork({ eyebrow, title, sub, steps, rtl }: Props) {
+export default function HowWeWork({ eyebrow, title, sub, stepLabel, steps, rtl }: Props) {
   const titleId = useId();
   const sectionRef = useRef<HTMLElement>(null);
-  const cardRefs = useRef<(HTMLLIElement | null)[]>([]);
-  const [active, setActive] = useState(0);
+  const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const segRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const blindRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   // Reveal: in motion mode the section is pulled up over the end of the projects tunnel (CSS margin) so that it
   // reaches the top of the screen just as the dive turns white; it stays hidden until then. Scrolling back up hides
@@ -89,31 +62,43 @@ export default function HowWeWork({ eyebrow, title, sub, steps, rtl }: Props) {
     };
   }, []);
 
-  // Stacking: while card j slides over card i, card i shrinks and dims a little (depth adds up as more cards land).
-  // One rAF-batched pass per scroll; with reduced motion no depth is set (CSS also turns the pinning off).
+  // Scrub: one rAF-batched pass per scroll sets --p on each step and line segment and --b on each blind.
+  // The pinned mode mirrors the CSS media query; outside it everything is shown (--p = 1, blinds open).
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const el = sectionRef.current;
+    if (!el) return;
+    const mq = window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
+    const n = steps.length;
     let raf = 0;
+    const set = (node: HTMLElement | null, name: string, v: number) => node?.style.setProperty(name, v.toFixed(4));
     const run = () => {
       raf = 0;
-      const cards = cardRefs.current.filter((c): c is HTMLLIElement => !!c);
-      if (!cards.length) return;
-      const rects = cards.map((c) => c.getBoundingClientRect());
-      const tops = cards.map((c) => parseFloat(getComputedStyle(c).top) || 0);
-      let current = 0;
-      cards.forEach((card, i) => {
-        // a card counts as the current step once it covers most of the one below
-        if (rects[i].top <= tops[i] + rects[i].height * 0.4) current = i;
-        if (mq.matches) {
-          card.style.removeProperty("--depth");
-          return;
-        }
-        const h = rects[i].height || 1;
-        let depth = 0;
-        for (let j = i + 1; j < cards.length; j++) depth += Math.min(1, Math.max(0, (tops[i] + h - rects[j].top) / h));
-        card.style.setProperty("--depth", depth.toFixed(3));
+      const pinned = mq.matches && document.documentElement.dataset.motion === "ok";
+      let p = 1;
+      if (pinned) {
+        const r = el.getBoundingClientRect();
+        p = clamp01(-r.top / Math.max(1, r.height - window.innerHeight * (1 + HOW_HOLD)));
+      }
+      const span = (STEPS_TO - STEPS_FROM) / n;
+      for (let i = 0; i < n; i++) {
+        const v = pinned ? clamp01((p - STEPS_FROM - i * span) / span) : 1;
+        set(stepRefs.current[i], "--p", v);
+        set(segRefs.current[i], "--p", v);
+      }
+      const q = pinned ? clamp01((p - OUT_FROM) / (1 - OUT_FROM)) : 0;
+      BLINDS.forEach((_, i) => {
+        // bottom bands start first; each closes over 30 % of the exit
+        const start = (1 - (i + 0.5) / BLINDS.length) * 0.55 + JITTER[i];
+        set(blindRefs.current[i], "--b", clamp01((q - start) / 0.3));
       });
-      setActive(current);
+      // once the blinds are mostly closed the header switches to its tone for dark sections; a synthetic scroll
+      // lets SiteHeader re-read the marker even if scrolling has already stopped
+      const dark = q > 0.55;
+      if (dark !== !el.hasAttribute("data-header-theme")) {
+        if (dark) el.removeAttribute("data-header-theme");
+        else el.setAttribute("data-header-theme", "light");
+        window.dispatchEvent(new Event("scroll"));
+      }
     };
     const queue = () => {
       if (!raf) raf = requestAnimationFrame(run);
@@ -128,66 +113,94 @@ export default function HowWeWork({ eyebrow, title, sub, steps, rtl }: Props) {
       window.removeEventListener("resize", queue);
       mq.removeEventListener("change", queue);
     };
-  }, []);
+  }, [steps.length]);
+
+  // heading split for the letter reveal: letters in English, whole words in Arabic (letters would break the joining)
+  const words = title.split(" ");
+  let c = 0;
 
   return (
-    <section ref={sectionRef} className={revealed ? "how is-revealed" : "how"} aria-labelledby={titleId}>
-      <div className="how-grid">
-        <div className="how-head">
+    <section
+      ref={sectionRef}
+      className={revealed ? "how is-revealed" : "how"}
+      data-header-theme="light"
+      aria-labelledby={titleId}
+    >
+      <div className="how-pin">
+        <div className="how-grid">
           <p className="how-eyebrow">{eyebrow}</p>
-          <h2 id={titleId} className="how-title">
-            {title}
-          </h2>
-          <p className="how-sub">{sub}</p>
+          <div className="how-main">
+            <h2 id={titleId} className="how-title" aria-label={title}>
+              {words.map((w, wi) => (
+                <Fragment key={wi}>
+                  {wi > 0 && " "}
+                  <span className="how-word" aria-hidden="true">
+                    {rtl ? (
+                      <span className="how-char" style={{ "--c": c++ * 2 } as CSSProperties}>
+                        {w}
+                      </span>
+                    ) : (
+                      [...w].map((ch, ci) => (
+                        <span key={ci} className="how-char" style={{ "--c": c++ } as CSSProperties}>
+                          {ch}
+                        </span>
+                      ))
+                    )}
+                  </span>
+                </Fragment>
+              ))}
+            </h2>
+            <p className="how-sub">{sub}</p>
 
-          {/* step index: follows the card on top of the stack */}
-          <ol className="how-index" aria-hidden="true">
-            {steps.map((s, i) => (
-              <li key={s.title} className={i === active ? "is-active" : i < active ? "is-done" : undefined}>
-                <span className="how-index-n">{pad(i + 1)}</span>
-                <span className="how-index-t">{s.title}</span>
-              </li>
-            ))}
-          </ol>
+            <ol className="how-steps" style={{ "--n": steps.length } as CSSProperties}>
+              {steps.map((s, i) => (
+                <li
+                  key={s.title}
+                  ref={(node) => {
+                    stepRefs.current[i] = node;
+                  }}
+                  className="how-step"
+                >
+                  <span className="how-step-label">
+                    {stepLabel} - {i + 1}
+                  </span>
+                  <h3 className="how-step-title">{s.title}</h3>
+                  <p className="how-step-text">{s.text}</p>
+                </li>
+              ))}
+            </ol>
+
+            {/* baseline: one segment per step, "+" at every column edge, a turning "x" at the drawing tip */}
+            <div className="how-line" aria-hidden="true">
+              {steps.map((s, i) => (
+                <span
+                  key={s.title}
+                  ref={(node) => {
+                    segRefs.current[i] = node;
+                  }}
+                  className={i === steps.length - 1 ? "how-seg how-seg-last" : "how-seg"}
+                >
+                  <span className="how-seg-line" />
+                  <span className="how-mark how-mark-start" />
+                  <span className="how-tip" />
+                  {i === steps.length - 1 && <span className="how-mark how-mark-end" />}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <ol className="how-stack" style={{ "--n": steps.length } as CSSProperties}>
-          {steps.map((s, i) => (
-            <li
-              key={s.title}
-              ref={(el) => {
-                cardRefs.current[i] = el;
+        <div className="how-blinds" aria-hidden="true">
+          {BLINDS.map((h, i) => (
+            <span
+              key={i}
+              ref={(node) => {
+                blindRefs.current[i] = node;
               }}
-              className="how-card"
-              style={{ "--i": i } as CSSProperties}
-              aria-current={i === active ? "step" : undefined}
-            >
-              <article className="how-screen" dir={rtl ? "rtl" : "ltr"}>
-                <div className="how-tile how-tile-main">
-                  <div className="how-tile-top">
-                    <span className="how-num">{pad(i + 1)}</span>
-                    <span className="how-disc how-disc-white">
-                      <Chevron />
-                    </span>
-                  </div>
-                  <StepIcon name={ICONS[i % ICONS.length]} />
-                  <h3 className="how-card-title">{s.title}</h3>
-                  <p className="how-card-text">{s.text}</p>
-                </div>
-                <ul className="how-rows">
-                  {s.rows.map((r) => (
-                    <li key={r} className="how-tile how-row">
-                      <span>{r}</span>
-                      <span className="how-disc">
-                        <Chevron />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            </li>
+              style={{ height: `${h}%` }}
+            />
           ))}
-        </ol>
+        </div>
       </div>
     </section>
   );

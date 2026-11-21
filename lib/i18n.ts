@@ -7,6 +7,15 @@ export function isLocale(value: string): value is Locale {
 
 export const dir = (locale: Locale) => (locale === "ar" ? "rtl" : "ltr");
 
+// Mega menu (Wassim, 21 Nov 2026): the drop-down panels under Solutions, Smartboards, Projects and About
+// (components/MegaMenu.tsx). Item ids pick the thumbnail or icon; all copy comes from facts already on the site
+// (deck ecosystem, product slides, project cards). The sub-pages are "coming soon" for now.
+export type MegaKey = "solutions" | "smartboards" | "projects" | "about";
+export type MegaMenuData = {
+  feature: { title: string; cta: string };
+  columns: { title: string; items: { id: string; label: string; text: string }[] }[];
+};
+
 type Dictionary = {
   siteName: string;
   meta: { title: string; description: string };
@@ -47,13 +56,22 @@ type Dictionary = {
     eyebrow: string;
     title: string;
     sub: string;
-    steps: { title: string; text: string; rows: [string, string] }[];
+    stepLabel: string;
+    steps: { title: string; text: string }[];
   };
   cta: {
-    eyebrow: string;
-    title: string;
+    status: string;
+    title: [string, string];
     sub: string;
     slogan: string;
+    call: string;
+    email: string;
+    back: string;
+    open: string;
+    talk: string;
+    chooseNote: string;
+    eyebrow: string;
+    formTitle: string;
     fields: { name: string; company: string; email: string; phone: string; interest: string; message: string };
     optional: string;
     interests: string[];
@@ -69,11 +87,12 @@ type Dictionary = {
     nav: string;
   };
   header: {
-    nav: { solutions: string; smartboards: string; projects: string; about: string; insights: string; contact: string };
+    nav: { solutions: string; smartboards: string; projects: string; about: string; news: string; contact: string };
     getInTouch: string;
     menuOpen: string;
     menuClose: string;
     navLabel: string;
+    mega: Record<MegaKey, MegaMenuData>;
   };
   comingSoon: { title: string; body: string; back: string };
   langSwitch: { label: string; href: string };
@@ -244,38 +263,44 @@ export const dictionaries: Record<Locale, Dictionary> = {
     // How we work (18 Nov 2026): from the sales deck (slides 9-10, 31, 33, 36, 39, 55) and the company profile
     // (p14, p25). Step 4's +53% is the deck's eye-tracking figure, still to be cleared for publication.
     how: {
-      eyebrow: "How we work",
-      title: "From the first brief to measurable impact",
-      sub: "One team plans, creates, runs and measures your campaign on our smartboards.",
+      eyebrow: "Our process",
+      title: "How we work",
+      sub: "From the first brief to measurable impact: one team plans, creates, runs and measures your campaign on our smartboards.",
+      stepLabel: "Step",
       steps: [
         {
           title: "Plan",
           text: "We help you pick the right screen and placement for your goal: standard formats using 50% to 100% of the screen, or custom placements across our Sharjah and Abu Dhabi networks.",
-          rows: ["50–100% of the screen", "Sharjah · Abu Dhabi"],
         },
         {
           title: "Create",
           text: "Our in-house creative team builds the concept with you, from cinematic video to 3D content made for each screen's shape.",
-          rows: ["In-house creative team", "2D and 3D content"],
         },
         {
           title: "Sync",
           text: "Your ad runs alongside our smart widgets and adapts by itself to the weather, the time of day, the day of the week or public holidays, all managed from Citix OS.",
-          rows: ["Weather · time of day", "Holidays · events"],
         },
         {
           title: "Measure",
           text: "Every campaign must deliver a measurable effect. Built-in cameras and sensors read the street, and an eye-tracking study in real traffic measured +53% conversion versus standard billboards.",
-          rows: ["Eye-tracking study", "+53% vs billboards"],
         },
       ],
     },
-    // Call to action (18 Nov 2026). The form is not connected to a backend yet: on submit it says so plainly.
+    // Contact (21 Nov 2026, "Let's work together", rebuilt from a 21st.dev section): a call button (phone or WhatsApp
+    // later) and an email button that opens the form. The form is not connected to a backend yet: it says so plainly.
     cta: {
-      eyebrow: "Get in touch",
-      title: "Put your brand where the city looks",
+      status: "Available for new campaigns",
+      title: ["Let’s work", "together"],
       sub: "Tell us about your campaign. Our team comes back with the right screens, placements and a plan.",
       slogan: "We make tomorrow happen today.",
+      call: "Book a call",
+      email: "Send an email",
+      back: "Back",
+      open: "Show the ways to contact us",
+      talk: "Let’s talk",
+      chooseNote: "Call us or write to us",
+      eyebrow: "Get in touch",
+      formTitle: "Put your brand where the city looks",
       fields: { name: "Full name", company: "Company", email: "Work email", phone: "Phone", interest: "I’m interested in", message: "Tell us about your campaign" },
       optional: "optional",
       interests: ["Street smartboards", "Giant 3D screens", "Creative content", "Partnership"],
@@ -290,7 +315,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         { title: "Solutions", links: ["Hardware", "Software", "AI engine", "Smart City"] },
         { title: "Smartboards", links: ["Tom", "Jerry", "Smart Pillar", "Baloo", "Simba", "Jumbo", "Citix OS"] },
         { title: "Projects", links: ["Sharjah network", "Jumbo", "Tom at Yas Island"] },
-        { title: "Company", links: ["About", "Insights", "Contact", "Get a quote"] },
+        { title: "Company", links: ["About", "News", "Contact", "Get a quote"] },
       ],
       rights: "All rights reserved.",
       top: "Back to top",
@@ -302,13 +327,222 @@ export const dictionaries: Record<Locale, Dictionary> = {
         smartboards: "Smartboards",
         projects: "Projects",
         about: "About",
-        insights: "Insights",
+        news: "News",
         contact: "Contact",
       },
       getInTouch: "Get a quote",
       menuOpen: "Open menu",
       menuClose: "Close menu",
       navLabel: "Main",
+      mega: {
+        "solutions": {
+          "feature": {
+            "title": "The technology behind every screen",
+            "cta": "All solutions"
+          },
+          "columns": [
+            {
+              "title": "Platform",
+              "items": [
+                {
+                  "id": "hardware",
+                  "label": "Hardware",
+                  "text": "Self-engineered smartboards and components"
+                },
+                {
+                  "id": "software",
+                  "label": "Software",
+                  "text": "Proprietary solutions"
+                }
+              ]
+            },
+            {
+              "title": "Intelligence",
+              "items": [
+                {
+                  "id": "ai",
+                  "label": "AI engine",
+                  "text": "Face detection, ML and computer vision"
+                },
+                {
+                  "id": "smartcity",
+                  "label": "Smart City",
+                  "text": "Easy-to-integrate informational system"
+                }
+              ]
+            },
+            {
+              "title": "Secure delivery",
+              "items": [
+                {
+                  "id": "blockchain",
+                  "label": "Blockchain",
+                  "text": "Content delivery"
+                },
+                {
+                  "id": "vpn",
+                  "label": "VPN",
+                  "text": "Content delivery tunnels"
+                }
+              ]
+            }
+          ]
+        },
+        "smartboards": {
+          "feature": {
+            "title": "City gadgets for modern advertising",
+            "cta": "All smartboards"
+          },
+          "columns": [
+            {
+              "title": "Street smartboards",
+              "items": [
+                {
+                  "id": "tom",
+                  "label": "Tom",
+                  "text": "Roadside smartboard"
+                },
+                {
+                  "id": "jerry",
+                  "label": "Jerry",
+                  "text": "Pedestrian smartboard"
+                },
+                {
+                  "id": "pillar",
+                  "label": "Smart Pillar",
+                  "text": "For petrol stations"
+                }
+              ]
+            },
+            {
+              "title": "Giant 3D screens",
+              "items": [
+                {
+                  "id": "jumbo",
+                  "label": "Jumbo",
+                  "text": "Largest 3D corner screen"
+                },
+                {
+                  "id": "baloo",
+                  "label": "Baloo",
+                  "text": "Giant 3D corner screen"
+                },
+                {
+                  "id": "simba",
+                  "label": "Simba",
+                  "text": "Giant 3D screen"
+                }
+              ]
+            },
+            {
+              "title": "Software",
+              "items": [
+                {
+                  "id": "citixos",
+                  "label": "Citix OS",
+                  "text": "Software platform"
+                }
+              ]
+            }
+          ]
+        },
+        "projects": {
+          "feature": {
+            "title": "Already part of the city",
+            "cta": "All projects"
+          },
+          "columns": [
+            {
+              "title": "Sharjah",
+              "items": [
+                {
+                  "id": "p-sharjah",
+                  "label": "Sharjah network",
+                  "text": "5 key areas · 14 landmarks"
+                },
+                {
+                  "id": "p-majaz",
+                  "label": "Majaz & Heera Beach",
+                  "text": "Network 1"
+                },
+                {
+                  "id": "p-mamsha",
+                  "label": "Al Mamsha",
+                  "text": "Network 2"
+                },
+                {
+                  "id": "p-06mall",
+                  "label": "06 Mall",
+                  "text": "Network 3"
+                },
+                {
+                  "id": "p-chamber",
+                  "label": "Chamber of Commerce",
+                  "text": "Network 4"
+                }
+              ]
+            },
+            {
+              "title": "Across the region",
+              "items": [
+                {
+                  "id": "p-jumbo",
+                  "label": "Jumbo",
+                  "text": "Abu Dhabi · UAE"
+                },
+                {
+                  "id": "p-baloo",
+                  "label": "Baloo",
+                  "text": "Tejara 1 · UAE"
+                },
+                {
+                  "id": "p-tom",
+                  "label": "Tom at Yas Island",
+                  "text": "Abu Dhabi · UAE"
+                },
+                {
+                  "id": "p-oman",
+                  "label": "Oman Oil",
+                  "text": "Muscat · Oman"
+                }
+              ]
+            }
+          ]
+        },
+        "about": {
+          "feature": {
+            "title": "Smarter cities. Stronger brands.",
+            "cta": "About CITIX MENA"
+          },
+          "columns": [
+            {
+              "title": "Company",
+              "items": [
+                {
+                  "id": "about",
+                  "label": "About us",
+                  "text": "Who we are and what we build"
+                },
+                {
+                  "id": "team",
+                  "label": "Team",
+                  "text": "The people behind CITIX MENA"
+                },
+                {
+                  "id": "investors",
+                  "label": "Investors",
+                  "text": "Invest in smarter cities"
+                },
+                {
+                  "id": "partners",
+                  "label": "Partners",
+                  "text": "The cities and brands we work with"
+                }
+              ]
+            }
+          ]
+        }
+      },
     },
     comingSoon: { title: "Coming soon", body: "This page is on its way.", back: "Back to the homepage" },
     langSwitch: { label: "العربية", href: "/ar" },
@@ -458,37 +692,42 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
     },
     how: {
-      eyebrow: "كيف نعمل",
-      title: "من الفكرة الأولى إلى أثر قابل للقياس",
-      sub: "فريق واحد يخطط لحملتك ويبدعها ويشغّلها ويقيس نتائجها على لوحاتنا الذكية.",
+      eyebrow: "منهجيتنا",
+      title: "كيف نعمل",
+      sub: "من الفكرة الأولى إلى أثر قابل للقياس: فريق واحد يخطط لحملتك ويبدعها ويشغّلها ويقيس نتائجها على لوحاتنا الذكية.",
+      stepLabel: "الخطوة",
       steps: [
         {
           title: "التخطيط",
           text: "نساعدك على اختيار الشاشة والموقع الأنسب لهدفك: صيغ قياسية تشغل من 50% إلى 100% من الشاشة، أو مواقع مخصّصة عبر شبكاتنا في الشارقة وأبوظبي.",
-          rows: ["من 50% إلى 100% من الشاشة", "الشارقة · أبوظبي"],
         },
         {
           title: "الإبداع",
           text: "يبني فريقنا الإبداعي الداخلي الفكرة معك، من الفيديو السينمائي إلى المحتوى ثلاثي الأبعاد المصمّم لشكل كل شاشة.",
-          rows: ["فريق إبداعي داخلي", "محتوى ثنائي وثلاثي الأبعاد"],
         },
         {
           title: "المزامنة",
           text: "يُعرض إعلانك إلى جانب أدواتنا الذكية ويتكيّف تلقائياً مع الطقس ووقت اليوم ويوم الأسبوع والعطلات الرسمية، وكل ذلك يُدار من Citix OS.",
-          rows: ["الطقس · وقت اليوم", "العطلات · الفعاليات"],
         },
         {
           title: "القياس",
           text: "يجب أن تحقق كل حملة أثراً قابلاً للقياس. تقرأ الكاميرات وأجهزة الاستشعار المدمجة حركة الشارع، وقاست دراسة لتتبّع العين في حركة مرور حقيقية زيادة بنسبة 53% في التحويل مقارنة باللوحات الإعلانية التقليدية.",
-          rows: ["دراسة تتبّع العين", "+53% مقارنة باللوحات"],
         },
       ],
     },
     cta: {
-      eyebrow: "تواصل معنا",
-      title: "ضع علامتك حيث تنظر المدينة",
+      status: "متاحون لحملات جديدة",
+      title: ["لنعمل", "معًا"],
       sub: "أخبرنا عن حملتك، وسيعود إليك فريقنا بالشاشات والمواقع المناسبة وخطة واضحة.",
       slogan: "نصنع الغد اليوم.",
+      call: "احجز مكالمة",
+      email: "أرسل بريدًا إلكترونيًا",
+      back: "رجوع",
+      open: "اعرض طرق التواصل معنا",
+      talk: "لنتحدث",
+      chooseNote: "اتصل بنا أو راسلنا",
+      eyebrow: "تواصل معنا",
+      formTitle: "ضع علامتك حيث تنظر المدينة",
       fields: { name: "الاسم الكامل", company: "الشركة", email: "البريد الإلكتروني للعمل", phone: "الهاتف", interest: "أهتم بـ", message: "أخبرنا عن حملتك" },
       optional: "اختياري",
       interests: ["لوحات الشوارع الذكية", "الشاشات العملاقة ثلاثية الأبعاد", "المحتوى الإبداعي", "الشراكة"],
@@ -502,7 +741,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         { title: "الحلول", links: ["الأجهزة", "البرمجيات", "محرك الذكاء الاصطناعي", "المدينة الذكية"] },
         { title: "اللوحات الذكية", links: ["Tom", "Jerry", "Smart Pillar", "Baloo", "Simba", "Jumbo", "Citix OS"] },
         { title: "المشاريع", links: ["شبكة الشارقة", "Jumbo", "Tom في جزيرة ياس"] },
-        { title: "الشركة", links: ["من نحن", "رؤى", "تواصل", "اطلب عرض سعر"] },
+        { title: "الشركة", links: ["من نحن", "الأخبار", "تواصل", "اطلب عرض سعر"] },
       ],
       rights: "جميع الحقوق محفوظة.",
       top: "العودة إلى الأعلى",
@@ -514,13 +753,222 @@ export const dictionaries: Record<Locale, Dictionary> = {
         smartboards: "اللوحات الذكية",
         projects: "المشاريع",
         about: "من نحن",
-        insights: "رؤى",
+        news: "الأخبار",
         contact: "تواصل",
       },
       getInTouch: "اطلب عرض سعر",
       menuOpen: "فتح القائمة",
       menuClose: "إغلاق القائمة",
       navLabel: "الرئيسية",
+      mega: {
+        "solutions": {
+          "feature": {
+            "title": "التقنية وراء كل شاشة",
+            "cta": "جميع الحلول"
+          },
+          "columns": [
+            {
+              "title": "المنصة",
+              "items": [
+                {
+                  "id": "hardware",
+                  "label": "الأجهزة",
+                  "text": "لوحات ذكية ومكوّنات من تصميمنا"
+                },
+                {
+                  "id": "software",
+                  "label": "البرمجيات",
+                  "text": "حلول خاصة بنا"
+                }
+              ]
+            },
+            {
+              "title": "الذكاء",
+              "items": [
+                {
+                  "id": "ai",
+                  "label": "محرّك الذكاء الاصطناعي",
+                  "text": "التعرّف على الوجوه، التعلّم الآلي والرؤية الحاسوبية"
+                },
+                {
+                  "id": "smartcity",
+                  "label": "المدينة الذكية",
+                  "text": "نظام معلوماتي سهل الدمج"
+                }
+              ]
+            },
+            {
+              "title": "توصيل آمن",
+              "items": [
+                {
+                  "id": "blockchain",
+                  "label": "بلوك تشين",
+                  "text": "توصيل المحتوى"
+                },
+                {
+                  "id": "vpn",
+                  "label": "VPN",
+                  "text": "قنوات آمنة لتوصيل المحتوى"
+                }
+              ]
+            }
+          ]
+        },
+        "smartboards": {
+          "feature": {
+            "title": "أدوات المدينة للإعلان الحديث",
+            "cta": "جميع اللوحات الذكية"
+          },
+          "columns": [
+            {
+              "title": "لوحات الشوارع الذكية",
+              "items": [
+                {
+                  "id": "tom",
+                  "label": "Tom",
+                  "text": "لوحة ذكية على الطرق"
+                },
+                {
+                  "id": "jerry",
+                  "label": "Jerry",
+                  "text": "لوحة ذكية للمشاة"
+                },
+                {
+                  "id": "pillar",
+                  "label": "Smart Pillar",
+                  "text": "لمحطات الوقود"
+                }
+              ]
+            },
+            {
+              "title": "شاشات عملاقة ثلاثية الأبعاد",
+              "items": [
+                {
+                  "id": "jumbo",
+                  "label": "Jumbo",
+                  "text": "أكبر شاشة زاوية ثلاثية الأبعاد"
+                },
+                {
+                  "id": "baloo",
+                  "label": "Baloo",
+                  "text": "شاشة زاوية عملاقة ثلاثية الأبعاد"
+                },
+                {
+                  "id": "simba",
+                  "label": "Simba",
+                  "text": "شاشة عملاقة ثلاثية الأبعاد"
+                }
+              ]
+            },
+            {
+              "title": "البرمجيات",
+              "items": [
+                {
+                  "id": "citixos",
+                  "label": "Citix OS",
+                  "text": "منصة برمجية"
+                }
+              ]
+            }
+          ]
+        },
+        "projects": {
+          "feature": {
+            "title": "جزء من المدينة اليوم",
+            "cta": "جميع المشاريع"
+          },
+          "columns": [
+            {
+              "title": "الشارقة",
+              "items": [
+                {
+                  "id": "p-sharjah",
+                  "label": "شبكة الشارقة",
+                  "text": "5 مناطق رئيسية · 14 معلمًا"
+                },
+                {
+                  "id": "p-majaz",
+                  "label": "المجاز وشاطئ الحيرة",
+                  "text": "الشبكة 1"
+                },
+                {
+                  "id": "p-mamsha",
+                  "label": "الممشى",
+                  "text": "الشبكة 2"
+                },
+                {
+                  "id": "p-06mall",
+                  "label": "06 مول",
+                  "text": "الشبكة 3"
+                },
+                {
+                  "id": "p-chamber",
+                  "label": "غرفة التجارة",
+                  "text": "الشبكة 4"
+                }
+              ]
+            },
+            {
+              "title": "في أنحاء المنطقة",
+              "items": [
+                {
+                  "id": "p-jumbo",
+                  "label": "Jumbo",
+                  "text": "أبوظبي · الإمارات"
+                },
+                {
+                  "id": "p-baloo",
+                  "label": "Baloo",
+                  "text": "تجارة 1 · الإمارات"
+                },
+                {
+                  "id": "p-tom",
+                  "label": "Tom في جزيرة ياس",
+                  "text": "أبوظبي · الإمارات"
+                },
+                {
+                  "id": "p-oman",
+                  "label": "النفط العُمانية",
+                  "text": "مسقط · عُمان"
+                }
+              ]
+            }
+          ]
+        },
+        "about": {
+          "feature": {
+            "title": "مدن أذكى. علامات أقوى.",
+            "cta": "عن CITIX MENA"
+          },
+          "columns": [
+            {
+              "title": "الشركة",
+              "items": [
+                {
+                  "id": "about",
+                  "label": "من نحن",
+                  "text": "من نحن وماذا نبني"
+                },
+                {
+                  "id": "team",
+                  "label": "الفريق",
+                  "text": "الفريق وراء CITIX MENA"
+                },
+                {
+                  "id": "investors",
+                  "label": "المستثمرون",
+                  "text": "استثمر في مدن أذكى"
+                },
+                {
+                  "id": "partners",
+                  "label": "الشركاء",
+                  "text": "المدن والعلامات التي نعمل معها"
+                }
+              ]
+            }
+          ]
+        }
+      },
     },
     comingSoon: { title: "قريباً", body: "هذه الصفحة قيد الإعداد.", back: "العودة إلى الصفحة الرئيسية" },
     langSwitch: { label: "English", href: "/en" },

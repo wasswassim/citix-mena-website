@@ -32,10 +32,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <SiteHeader
         lang={lang}
         siteName={t.siteName}
-        nav={[n.solutions, n.smartboards, n.projects, n.about, n.insights, n.contact].map((label) => ({
-          label,
-          href: soon,
-        }))}
+        nav={[
+          ...(["solutions", "smartboards", "projects", "about"] as const).map((key) => ({
+            label: n[key],
+            href: soon,
+            menu: { key, data: t.header.mega[key] },
+          })),
+          { label: n.news, href: soon },
+          { label: n.contact, href: soon },
+        ]}
         getInTouch={{ label: t.header.getInTouch, href: soon }}
         langSwitch={{ ...t.langSwitch, hrefLang: lang === "en" ? "ar" : "en" }}
         menuOpen={t.header.menuOpen}
@@ -122,12 +127,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             section, motion from the 21st.dev Perspective Tunnel Hero, both rebuilt in our code). */}
         <ProjectTunnel {...t.projects} />
 
-        {/* How we work (18 Nov 2026): the four steps from the company documents as stacking CITIX widget cards
-            (motion idea from the 21st.dev Stacking Cards pattern). It opens on the white the tunnel lands in. */}
+        {/* How we work (v3, 21 Nov 2026): the four steps from the company documents, laid out and animated after
+            trionn.com/services (pinned line-drawing timeline, closed by black blinds). It opens on the tunnel's white. */}
         <HowWeWork {...t.how} rtl={lang === "ar"} />
 
-        {/* Call to action (18 Nov 2026): contact form, not connected to a backend yet. */}
-        <ContactCTA {...t.cta} />
+        {/* Contact (21 Nov 2026): "Let's work together" (rebuilt from 21st.dev) with a call button and an email
+            button that opens the form; the form is not connected to a backend yet. */}
+        <ContactCTA {...t.cta} callHref={soon} />
       </main>
 
       <SiteFooter
