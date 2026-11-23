@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import SquareUnits from "@/components/SquareUnits";
 
 /**
  * Projects tunnel (Wassim, 17 Nov 2026): the idea of the bluesqx "experience" section (cards floating towards you
@@ -427,7 +428,9 @@ export default function ProjectTunnel({ eyebrow, title, sub, hint, cards }: Prop
                 <div className="tunnel-card-text">
                   <p className="tunnel-card-place">{c.place}</p>
                   <h3 className="tunnel-card-title">{c.title}</h3>
-                  <p className="tunnel-card-body">{c.text}</p>
+                  <p className="tunnel-card-body">
+                    <SquareUnits text={c.text} />
+                  </p>
                 </div>
               </article>
             </li>

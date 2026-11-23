@@ -8,15 +8,24 @@ import type { MegaKey, MegaMenuData } from "@/lib/i18n";
  * and assets our own): a light frame drops under the header with a dark feature card on the start side and white
  * column cards of sub-pages, each with a thumbnail or an icon. Panels crossfade when moving between menu buttons
  * (app/globals.css, .mega). Open/close state lives in components/SiteHeader.tsx.
- * Media: product posters and project images already on the site; tiles without a photo get a line icon (no
- * invented product imagery for Smart Pillar, Simba, Citix OS or Oman Oil).
+ * Media: one image of its own per feature card (media/web/menu); tiles reuse the product posters and project images,
+ * and those without a photo get a line icon (no invented product imagery for Smart Pillar, Simba, Citix OS or
+ * Oman Oil).
  */
 
 const FEATURE: Record<MegaKey, string> = {
-  solutions: "/media/hero/orbit_16x9_poster.webp",
-  smartboards: "/media/products/jumbo-poster-800.webp",
-  projects: "/media/projects/sharjah-skyline.webp",
-  about: "/media/projects/baloo.webp",
+  solutions: "/media/menu/solutions.webp",
+  smartboards: "/media/menu/smartboards.webp",
+  projects: "/media/menu/projects.webp",
+  about: "/media/menu/about.webp",
+  news: "/media/menu/news.webp",
+};
+
+/* Arabic versions with the subject on the left, clear of the title */
+const FEATURE_RTL: Partial<Record<MegaKey, string>> = {
+  solutions: "/media/menu/solutions-rtl.webp",
+  smartboards: "/media/menu/smartboards-rtl.webp",
+  news: "/media/menu/news-rtl.webp",
 };
 
 const THUMB: Record<string, string> = {
@@ -112,6 +121,19 @@ const ICON: Record<string, ReactNode> = {
       <circle cx="15" cy="12" r="6" />
     </>
   ),
+  press: (
+    <>
+      <path d="M4 10v4h3l9 4.5v-13L7 10H4ZM7.5 14l1.5 6h3l-1.2-4.4" />
+      <path d="M19 9.5a4 4 0 0 1 0 5" />
+    </>
+  ),
+  stories: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="1.5" />
+      <path d="m3 16.5 5-5 4 4 3-3 6 5.5" />
+      <circle cx="15.5" cy="8.5" r="1.5" />
+    </>
+  ),
 };
 
 type Props = {
@@ -119,16 +141,19 @@ type Props = {
   menuKey: MegaKey;
   data: MegaMenuData;
   href: string;
+  rtl: boolean;
   open: boolean;
   warm: boolean; // images load only once a menu has been hovered or focused
   onNavigate: () => void;
 };
 
-export default function MegaMenu({ id, menuKey, data, href, open, warm, onNavigate }: Props) {
+export default function MegaMenu({ id, menuKey, data, href, rtl, open, warm, onNavigate }: Props) {
   return (
     <div id={id} className="mega-panel" data-menu={menuKey} data-open={open || undefined} aria-hidden={!open}>
       <Link href={href} className="mega-feature" onClick={onNavigate} tabIndex={open ? undefined : -1}>
-        {warm && <img src={FEATURE[menuKey]} alt="" loading="lazy" decoding="async" />}
+        {warm && (
+          <img src={(rtl && FEATURE_RTL[menuKey]) || FEATURE[menuKey]} alt="" loading="lazy" decoding="async" />
+        )}
         <span className="mega-feature-title">{data.feature.title}</span>
         <span className="btn-outline mega-feature-cta">
           {data.feature.cta}
