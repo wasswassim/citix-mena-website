@@ -9,7 +9,7 @@ import type { Locale, MegaKey, MegaMenuData } from "@/lib/i18n";
 /**
  * Fixed, transparent header over the hero (runbook v5 P5, bluesqx layout rebuilt in our stack).
  * Desktop: wordmark left, nav centred, "Get in touch" + EN/AR right. Mobile: wordmark, "Get in touch", "+" menu.
- * Mega menu (21 Nov 2026): Solutions, Smartboards, Projects and About open a drop-down panel (components/MegaMenu.tsx)
+ * Mega menu (21 Nov 2026): Solutions, Smartboards, Projects, About and News open a drop-down panel (components/MegaMenu.tsx)
  * on hover, click or Enter; moving between them crossfades the panels; leaving the header, Escape or a click on a
  * link closes it. On mobile the same sub-pages open as accordions in the menu.
  */
@@ -223,6 +223,7 @@ export default function SiteHeader(p: Props) {
                 menuKey={n.menu.key}
                 data={n.menu.data}
                 href={n.href}
+                rtl={p.lang === "ar"}
                 open={mega === n.menu.key}
                 warm={warm}
                 onNavigate={closeMega}

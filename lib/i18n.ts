@@ -10,7 +10,7 @@ export const dir = (locale: Locale) => (locale === "ar" ? "rtl" : "ltr");
 // Mega menu (Wassim, 21 Nov 2026): the drop-down panels under Solutions, Smartboards, Projects and About
 // (components/MegaMenu.tsx). Item ids pick the thumbnail or icon; all copy comes from facts already on the site
 // (deck ecosystem, product slides, project cards). The sub-pages are "coming soon" for now.
-export type MegaKey = "solutions" | "smartboards" | "projects" | "about";
+export type MegaKey = "solutions" | "smartboards" | "projects" | "about" | "news";
 export type MegaMenuData = {
   feature: { title: string; cta: string };
   columns: { title: string; items: { id: string; label: string; text: string }[] }[];
@@ -315,7 +315,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         { title: "Solutions", links: ["Hardware", "Software", "AI engine", "Smart City"] },
         { title: "Smartboards", links: ["Tom", "Jerry", "Smart Pillar", "Baloo", "Simba", "Jumbo", "Citix OS"] },
         { title: "Projects", links: ["Sharjah network", "Jumbo", "Tom at Yas Island"] },
-        { title: "Company", links: ["About", "News", "Contact", "Get a quote"] },
+        { title: "Company", links: ["About", "News", "Press", "Stories", "Contact", "Get a quote"] },
       ],
       rights: "All rights reserved.",
       top: "Back to top",
@@ -541,6 +541,29 @@ export const dictionaries: Record<Locale, Dictionary> = {
               ]
             }
           ]
+        },
+        "news": {
+          "feature": {
+            "title": "The latest from CITIX MENA",
+            "cta": "All news"
+          },
+          "columns": [
+            {
+              "title": "News",
+              "items": [
+                {
+                  "id": "press",
+                  "label": "Press",
+                  "text": "Press releases and official announcements"
+                },
+                {
+                  "id": "stories",
+                  "label": "Stories",
+                  "text": "Our screens, campaigns and people"
+                }
+              ]
+            }
+          ]
         }
       },
     },
@@ -741,7 +764,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         { title: "الحلول", links: ["الأجهزة", "البرمجيات", "محرك الذكاء الاصطناعي", "المدينة الذكية"] },
         { title: "اللوحات الذكية", links: ["Tom", "Jerry", "Smart Pillar", "Baloo", "Simba", "Jumbo", "Citix OS"] },
         { title: "المشاريع", links: ["شبكة الشارقة", "Jumbo", "Tom في جزيرة ياس"] },
-        { title: "الشركة", links: ["من نحن", "الأخبار", "تواصل", "اطلب عرض سعر"] },
+        { title: "الشركة", links: ["من نحن", "الأخبار", "الصحافة", "قصصنا", "تواصل", "اطلب عرض سعر"] },
       ],
       rights: "جميع الحقوق محفوظة.",
       top: "العودة إلى الأعلى",
@@ -963,6 +986,29 @@ export const dictionaries: Record<Locale, Dictionary> = {
                   "id": "partners",
                   "label": "الشركاء",
                   "text": "المدن والعلامات التي نعمل معها"
+                }
+              ]
+            }
+          ]
+        },
+        "news": {
+          "feature": {
+            "title": "آخر أخبار CITIX MENA",
+            "cta": "جميع الأخبار"
+          },
+          "columns": [
+            {
+              "title": "الأخبار",
+              "items": [
+                {
+                  "id": "press",
+                  "label": "الصحافة",
+                  "text": "البيانات الصحفية والإعلانات الرسمية"
+                },
+                {
+                  "id": "stories",
+                  "label": "قصصنا",
+                  "text": "شاشاتنا وحملاتنا وفريقنا"
                 }
               ]
             }

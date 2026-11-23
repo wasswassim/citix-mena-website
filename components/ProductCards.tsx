@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import Arrow from "@/components/Arrow";
+import SquareUnits from "@/components/SquareUnits";
 
 /**
  * Our Products (Wassim, 15 Nov 2026): the layout and motion of the bluesqx product accordion, rebuilt in our own
@@ -159,7 +160,9 @@ export default function ProductCards({ title, sub, cta, all, href, cards }: Prop
                 <div className="prod-top">
                   <p className="prod-tag">{c.tag}</p>
                   <h3 className="prod-name">{c.name}</h3>
-                  <p className="prod-text">{c.text}</p>
+                  <p className="prod-text">
+                    <SquareUnits text={c.text} />
+                  </p>
                 </div>
                 <div className="prod-bottom">
                   <Link className="btn-outline" href={href}>

@@ -33,12 +33,11 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         lang={lang}
         siteName={t.siteName}
         nav={[
-          ...(["solutions", "smartboards", "projects", "about"] as const).map((key) => ({
+          ...(["solutions", "smartboards", "projects", "about", "news"] as const).map((key) => ({
             label: n[key],
             href: soon,
             menu: { key, data: t.header.mega[key] },
           })),
-          { label: n.news, href: soon },
           { label: n.contact, href: soon },
         ]}
         getInTouch={{ label: t.header.getInTouch, href: soon }}

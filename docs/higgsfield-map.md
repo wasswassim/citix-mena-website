@@ -906,3 +906,9 @@ Our Products section (Wassim, 15 Nov 2026): after About, the bluesqx product acc
 - How we work rebuilt in the trionn.com/services style (pinned, letters darkening, line drawing, black blinds out), our own code; after the blinds close it stays pinned 25vh more (`HOW_HOLD`) so scrolling back up from the contact has room.
 - Contact rebuilt from the 21st.dev LetsWorkTogether component (no Tailwind or lucide): fades in, round button with the CITIX chevron, transition to two stacked buttons (Book a call, Send an email); Email expands into the contact form card and shrinks back onto the button when closed. Call still links to the coming-soon page; the form has no backend.
 - Checked with headless Chrome (EN, AR, 390 px, reduced motion) and frame-by-frame captures of the card open and close; type check passes. Project stays $32.04 of $40.
+
+## 23 Nov 2026: News menu, menu images, font fixes, 404 page (no generation, $0)
+- News opens a hover panel like the other menus, with Press and Stories (EN + AR, mobile menu and footer); all links go to coming-soon pages for now.
+- Each menu feature card has an image of its own in `media/web/menu/`, none repeated in the menu tiles: Solutions = the perfume scene of the hero (4 s), Smartboards = the real Tom night photo (deck slide 14, weather screen only, dark sky extended), Projects = the Pexels Sharjah road clip (S4, cool dusk grade), About = the Pexels Flag Island clip (S1), News = Jerry from the creative pack `digital arch.mp4` (15 s, background extended and faded). `-rtl` versions put the subject on the left for Arabic; the overlay is now dark on the text side only.
+- Fonts: form controls inherit Gilroy, "²" is a raised Gilroy 2 (`SquareUnits`), and the 404 page is ours (EN + AR) instead of the Next.js default.
+- Checked with headless Chrome (EN, AR, 1440 and 1024 px, no console errors); type check passes. Project stays $32.04 of $40.

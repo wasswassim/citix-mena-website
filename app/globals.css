@@ -97,6 +97,21 @@ a {
   color: inherit;
 }
 
+/* browsers give form controls their own font */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* SquareUnits: raised without changing the line height */
+.sq {
+  font-size: 0.62em;
+  line-height: 0;
+  vertical-align: 0.5em;
+}
+
 :focus-visible {
   outline: 3px solid var(--snow);
   outline-offset: 3px;
@@ -408,7 +423,7 @@ a {
   --cols: 2;
 }
 
-.mega-panel[data-menu="about"] {
+.mega-panel:is([data-menu="about"], [data-menu="news"]) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   width: min(780px, 100%);
 }
@@ -462,15 +477,28 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: right center;
   transition: scale 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+[dir="rtl"] .mega-feature img {
+  object-position: left center;
+}
+
+/* dark on the text side, the picture stays clear on the other */
 .mega-feature::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0.7) 0%, rgb(0 0 0 / 0.15) 50%, rgb(0 0 0 / 0.7) 100%);
+  --to: right;
+  background:
+    linear-gradient(to var(--to), rgb(0 0 0 / 0.6) 0%, rgb(0 0 0 / 0.4) 40%, transparent 80%),
+    linear-gradient(180deg, rgb(0 0 0 / 0.4) 0%, transparent 50%, rgb(0 0 0 / 0.3) 100%);
+}
+
+[dir="rtl"] .mega-feature::before {
+  --to: left;
 }
 
 .mega-feature:hover img {
@@ -1024,6 +1052,13 @@ a {
   padding: 24px;
   text-align: center;
   background: var(--graphite);
+}
+
+.not-found-code {
+  margin: 0;
+  color: var(--pulse);
+  font-weight: 800;
+  font-size: 20px;
 }
 
 .coming-soon h1 {
