@@ -21,6 +21,7 @@ type Card = { name: string; tag: string; text: string; alt: string };
 type Props = { title: string; sub: string; cta: string; all: string; href: string; cards: Card[] };
 
 type Media = { src: string; srcSet: string; position?: string; video: { mp4: string; webm: string } };
+const ANCHORS = ["jumbo", "baloo", "tom", "jerry"]; // the same products on the products page, in card order
 const P = "/media/products/";
 const clip = (n: string, poster: [string, string], position?: string): Media => ({
   src: P + poster[1],
@@ -165,7 +166,7 @@ export default function ProductCards({ title, sub, cta, all, href, cards }: Prop
                   </p>
                 </div>
                 <div className="prod-bottom">
-                  <Link className="btn-outline" href={href}>
+                  <Link className="btn-outline" href={`${href}#${ANCHORS[i]}`}>
                     {cta}
                     <Arrow />
                   </Link>
