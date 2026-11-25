@@ -3,13 +3,11 @@
 import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import Arrow from "@/components/Arrow";
-import { HOW_HOLD } from "@/components/HowWeWork";
 
 /**
  * Contact (v3, Wassim, 21 Nov 2026): the 21st.dev "Let's work together" section rebuilt in plain CSS (no Tailwind or
  * lucide; icons drawn here), with its motion:
- *  - in: after How we work's black blinds the section is already in place (desktop: it sits under the last screen of
- *    the pinned How we work) and its content fades in; elsewhere it fades in when it scrolls into view;
+ *  - in: its content fades in when it scrolls into view;
  *  - idle: status line, the two-line heading that lifts on hover between two rules, and the round arrow button;
  *  - click (heading or arrow): the original's click-out (heading rises, the ring grows and fades, the arrow flies
  *    off) and, half a second later, "Let's talk" with two stacked buttons in the original's "Book a call" style:
@@ -74,24 +72,17 @@ export default function ContactCTA(p: Props) {
   const firstFieldRef = useRef<HTMLInputElement>(null);
   const timer = useRef(0);
 
-  // Fade in. On desktop with motion (the pinned How we work above), CSS pulls this section up under How we work's last
-  // screen, transparent, so the blinds stay visible. It shows as soon as the blinds have closed (its top is then a
-  // quarter screen down, HOW_HOLD) and hides again only when scrolled back above that point, which leaves room to
-  // scroll up before the blinds reopen. Elsewhere it shows once, when it scrolls into view.
+  // Fade in once, when it scrolls into view
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const pinned = window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
-    const afterHow = el.previousElementSibling?.classList.contains("how") ?? false;
     let raf = 0;
     const check = () => {
       raf = 0;
       if (reduce.matches) return setShown(true);
-      const r = el.getBoundingClientRect();
-      if (afterHow && pinned.matches && document.documentElement.dataset.motion === "ok") setShown(r.top <= window.innerHeight * HOW_HOLD + 2);
-      else if (r.top < window.innerHeight * 0.65) setShown(true);
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.65) setShown(true);
     };
     const queue = () => {
       if (!raf) raf = requestAnimationFrame(check);

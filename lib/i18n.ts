@@ -16,6 +16,29 @@ export type MegaMenuData = {
   columns: { title: string; items: { id: string; label: string; text: string }[] }[];
 };
 
+// All products page (25 Nov 2026, components/ProductCollage.tsx). Ids are also the page's anchors (/en/products#tom).
+export const productIds = [
+  "jumbo",
+  "baloo",
+  "tom",
+  "simba",
+  "jerry",
+  "pillar",
+  "shark",
+  "xone",
+  "smartbox",
+  "citixos",
+] as const;
+export type ProductId = (typeof productIds)[number];
+export type Product = {
+  name: string;
+  tag: string;
+  text: string;
+  alt: string;
+  points: string[];
+  specs: { label: string; value: string }[];
+};
+
 type Dictionary = {
   siteName: string;
   meta: { title: string; description: string };
@@ -45,6 +68,17 @@ type Dictionary = {
     all: string;
     cards: { name: string; tag: string; text: string; alt: string }[];
   };
+  collage: {
+    meta: { title: string; description: string };
+    title: string;
+    sub: string;
+    open: string;
+    close: string;
+    prev: string;
+    next: string;
+    quote: string;
+    items: Record<ProductId, Product>;
+  };
   projects: {
     eyebrow: string;
     title: string;
@@ -58,6 +92,15 @@ type Dictionary = {
     sub: string;
     stepLabel: string;
     steps: { title: string; text: string }[];
+  };
+  landowners: {
+    eyebrow: string;
+    title: string;
+    lines: string[];
+    cta: string;
+    pause: string;
+    play: string;
+    alts: Record<"baloo" | "pillarTraffic" | "tomDay" | "pillarNight" | "jumbo" | "pillarSunset" | "tomNight" | "pillarStation", string>;
   };
   cta: {
     status: string;
@@ -163,7 +206,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       hint: "Point at a country to find it on the globe.",
       globeLabel: "Globe marking CITIX MENA cities in the UAE and Oman",
       countries: [
-        { id: "uae", name: "United Arab Emirates", cities: "Abu Dhabi · Dubai · Sharjah", stat: "40+ smartboards · 2 giant 3D screens" },
+        { id: "uae", name: "United Arab Emirates", cities: "Abu Dhabi · Dubai · Sharjah", stat: "40+ smartboards · 2 giant 3D screens · Partner: Abu Dhabi Municipality" },
         { id: "oman", name: "Oman", cities: "Muscat", stat: "Project launched with Oman Oil" },
       ],
     },
@@ -201,6 +244,119 @@ export const dictionaries: Record<Locale, Dictionary> = {
           alt: "Jerry pedestrian smartboard in a concrete hall, with a weather widget above the ad",
         },
       ],
+    },
+    // All products page (25 Nov 2026). Intro and card lines from the company's marked-up site file (products slide);
+    // texts and facts from that file and the sales deck (slides 12-19). Left out until the company confirms them:
+    // Simba's size and the screen totals (the decks disagree), and Shark's and X One's camera and sensor claims.
+    collage: {
+      meta: {
+        title: "Products | CITIX MENA",
+        description:
+          "Every CITIX MENA product in one place: street smartboards, giant 3D screens, indoor and taxi screens, and the software that runs them.",
+      },
+      title: "Our Products",
+      sub: "Each product performs its own function, but interacts as part of a common network of gadgets.",
+      open: "View",
+      close: "Close",
+      prev: "Previous product",
+      next: "Next product",
+      quote: "Get a quote",
+      items: {
+        jumbo: {
+          name: "Jumbo",
+          tag: "Largest 3D corner screen",
+          text: "Our largest corner screen, at a premium mall surrounded by high-end brands. Its corner form makes 3D content immersive, and its long side leaves room for cinematic creative.",
+          alt: "Jumbo corner screen on a dark building, with the CITIX X and chrome spheres in 3D",
+          points: ["Immersive 3D on two faces", "Widgets that sync with the ad", "Adapts to weather and time of day"],
+          specs: [
+            { label: "Size", value: "10 × 40 m" },
+            { label: "Screen", value: "About 400 m²" },
+            { label: "Loop", value: "2 min, 8 slots of 15 s" },
+          ],
+        },
+        baloo: {
+          name: "Baloo",
+          tag: "Giant 3D corner screen",
+          text: "A digital spire on the corner of the Tejara 1 building. 3D content wraps around the building’s edge and reaches drivers from several directions at once.",
+          alt: "Baloo corner screens on the Tejara 1 building at night, showing the CITIX X",
+          points: ["Wraps around the corner", "Faces passing traffic", "Full-screen city widgets"],
+          specs: [
+            { label: "Size", value: "8 × 4 m per screen" },
+            { label: "Screen", value: "32 m²" },
+            { label: "Loop", value: "2 min, 8 slots of 15 s" },
+          ],
+        },
+        simba: {
+          name: "Simba",
+          tag: "Giant 3D screen",
+          text: "A large-format screen for 2D and 3D content, placed to face heavy traffic directly and stay in view of thousands of daily commuters.",
+          alt: "One wing of the curved Simba screen at night, above palm trees",
+          points: ["2D and 3D content", "Directly faces heavy traffic", "Built for high-impact storytelling"],
+          specs: [{ label: "Loop", value: "2 min, 10 slots of 15 s" }],
+        },
+        tom: {
+          name: "Tom",
+          tag: "Roadside smartboard",
+          text: "Tom gives drivers relevant information in real time. Live city widgets on top catch the eye, and your ad sits right below.",
+          alt: "Tom roadside smartboard in a dark studio, with a weather widget above the ad",
+          points: ["Weather, traffic and air quality", "Directions to streets and landmarks", "Ads that change with time and weather"],
+          specs: [
+            { label: "Size", value: "7 × 2 m" },
+            { label: "Loop", value: "2 min, 12 slots of 10 s" },
+          ],
+        },
+        jerry: {
+          name: "Jerry",
+          tag: "Pedestrian smartboard",
+          text: "A smartboard for busy walkways that brings city information, digital advertising and real-time analytics together, at eye level.",
+          alt: "Jerry pedestrian smartboard in a dark studio, with a weather widget above the ad",
+          points: ["30+ adaptive widgets", "Free Wi-Fi and phone charging", "Optional SOS features"],
+          specs: [
+            { label: "Size", value: "2.6 × 1 m" },
+            { label: "Loop", value: "2 min, 12 slots of 10 s" },
+          ],
+        },
+        pillar: {
+          name: "Smart Pillar",
+          tag: "For petrol stations",
+          text: "Smart Pillar turns petrol stations into digital experience points: useful information for drivers, and a new advertising stream for station owners.",
+          alt: "Smart Pillar in a dark studio, with a seatbelt reminder and street directions above the ad",
+          points: ["Fuel prices, parking and EV stations", "Station promotions beside brand ads", "Managed from Citix OS"],
+          specs: [],
+        },
+        shark: {
+          name: "Shark",
+          tag: "For the roof of taxis",
+          text: "Shark turns taxi fleets into a moving media network that carries content along every route and into every district.",
+          alt: "Shark smartboard on the roof of a taxi, with 300% in red lights",
+          points: ["Geo-targeted campaigns", "Content that adapts in real time", "Weather, traffic and safety widgets"],
+          specs: [],
+        },
+        xone: {
+          name: "X One",
+          tag: "Indoor smartboard",
+          text: "X One links indoor screens into one network that plays in perfect sync and mixes advertising with Smart City widgets.",
+          alt: "X One indoor screen hanging from the ceiling, showing a phone advertisement",
+          points: ["Screens in perfect sync", "For malls, gyms, pharmacies and retail", "Managed from Citix OS"],
+          specs: [],
+        },
+        smartbox: {
+          name: "Smart Box",
+          tag: "Connects any screen",
+          text: "A compact plug-and-play device that turns an existing digital screen into a smartboard on our network.",
+          alt: "Line drawing of the Smart Box device beside a hanging advertising screen",
+          points: ["One device per screen", "Smart City widgets and ads", "Campaign management and analytics"],
+          specs: [],
+        },
+        citixos: {
+          name: "Citix OS",
+          tag: "Software platform",
+          text: "Citix OS manages the entire smartboard network: content, data and analytics in one place, with full control and transparency for landowners and advertisers.",
+          alt: "Wave of glowing red dots",
+          points: ["Landowners choose widgets and monitor screens", "Advertisers book locations and schedule creatives", "Live reports and proof of play"],
+          specs: [],
+        },
+      },
     },
     // Projects tunnel (17 Nov 2026). Facts from the sales deck (Sharjah network slides 23-27, Jumbo, Baloo) and
     // the project notes (Yas Island Tom). CITIX MENA projects only (21 Nov 2026). Order must match IMAGES in components/ProjectTunnel.tsx.
@@ -261,7 +417,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
     },
     // How we work (18 Nov 2026): from the sales deck (slides 9-10, 31, 33, 36, 39, 55) and the company profile
-    // (p14, p25). Step 4's +53% is the deck's eye-tracking figure, still to be cleared for publication.
+    // (p14, p25); AR and BluePortal from the company's marked-up site file (slides 21-22).
+    // Step 4's +53% is the deck's eye-tracking figure, still to be cleared for publication.
     how: {
       eyebrow: "Our process",
       title: "How we work",
@@ -274,17 +431,40 @@ export const dictionaries: Record<Locale, Dictionary> = {
         },
         {
           title: "Create",
-          text: "Our in-house creative team builds the concept with you, from cinematic video to 3D content made for each screen's shape.",
+          text: "Our in-house creative team builds the concept with you: cinematic video, 3D made for each screen's shape, and AR that takes your campaign from the street to the phone.",
         },
         {
           title: "Sync",
-          text: "Your ad runs alongside our smart widgets and adapts by itself to the weather, the time of day, the day of the week or public holidays, all managed from Citix OS.",
+          text: "Your ad runs alongside our smart widgets and adapts by itself to the weather, the time, the day or public holidays. BluePortal adds live content from social networks and apps. All managed from Citix OS.",
         },
         {
           title: "Measure",
           text: "Every campaign must deliver a measurable effect. Built-in cameras and sensors read the street, and an eye-tracking study in real traffic measured +53% conversion versus standard billboards.",
         },
       ],
+    },
+    // Landowners (25 Nov 2026): headline and offer from the company's marked-up site file (slide 4). The pictures
+    // show our screens in public places: Yas Island, building corners and Oman Oil stations (docs/higgsfield-map.md).
+    landowners: {
+      eyebrow: "For landowners",
+      title: "Unlock the full potential of your location",
+      lines: [
+        "We install, operate and maintain the network at zero cost to you.",
+        "You earn revenue and enhance your public space with Smart City technology.",
+      ],
+      cta: "Offer your location",
+      pause: "Pause the moving pictures",
+      play: "Play the moving pictures",
+      alts: {
+        baloo: "Baloo, our giant 3D screen on a building corner in Sharjah",
+        pillarTraffic: "Smart Pillar at an Oman Oil station, with traffic passing",
+        tomDay: "Tom on a street at Yas Island, Abu Dhabi, showing road directions",
+        pillarNight: "Smart Pillar at an Oman Oil station in Muscat at night",
+        jumbo: "Jumbo, our giant screen on the corner of a building",
+        pillarSunset: "Smart Pillar at an Oman Oil station in Muscat at sunset",
+        tomNight: "Tom at Yas Island, Abu Dhabi, at night, pointing the way to Yas Mall",
+        pillarStation: "Smart Pillar beside the shops of an Oman Oil station in Muscat",
+      },
     },
     // Contact (21 Nov 2026, "Let's work together", rebuilt from a 21st.dev section): a call button (phone or WhatsApp
     // later) and an email button that opens the form. The form is not connected to a backend yet: it says so plainly.
@@ -342,6 +522,31 @@ export const dictionaries: Record<Locale, Dictionary> = {
           },
           "columns": [
             {
+              "title": "Advertising",
+              "items": [
+                {
+                  "id": "blueportal",
+                  "label": "BluePortal",
+                  "text": "Live content from social networks and apps"
+                },
+                {
+                  "id": "adaptive",
+                  "label": "Adaptive creative",
+                  "text": "Ads that change with weather, time and events"
+                },
+                {
+                  "id": "ar",
+                  "label": "AR",
+                  "text": "Campaigns that reach phones and apps"
+                },
+                {
+                  "id": "threed",
+                  "label": "3D",
+                  "text": "Immersive depth on city screens"
+                }
+              ]
+            },
+            {
               "title": "Platform",
               "items": [
                 {
@@ -353,6 +558,16 @@ export const dictionaries: Record<Locale, Dictionary> = {
                   "id": "software",
                   "label": "Software",
                   "text": "Proprietary solutions"
+                },
+                {
+                  "id": "blockchain",
+                  "label": "Blockchain",
+                  "text": "Content delivery"
+                },
+                {
+                  "id": "vpn",
+                  "label": "VPN",
+                  "text": "Content delivery tunnels"
                 }
               ]
             },
@@ -368,21 +583,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
                   "id": "smartcity",
                   "label": "Smart City",
                   "text": "Easy-to-integrate informational system"
-                }
-              ]
-            },
-            {
-              "title": "Secure delivery",
-              "items": [
-                {
-                  "id": "blockchain",
-                  "label": "Blockchain",
-                  "text": "Content delivery"
-                },
-                {
-                  "id": "vpn",
-                  "label": "VPN",
-                  "text": "Content delivery tunnels"
                 }
               ]
             }
@@ -536,7 +736,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
                 {
                   "id": "partners",
                   "label": "Partners",
-                  "text": "The cities and brands we work with"
+                  "text": "Oman Oil and Abu Dhabi Municipality"
                 }
               ]
             }
@@ -622,7 +822,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       hint: "مرّر المؤشر على دولة لتجدها على الكرة الأرضية.",
       globeLabel: "كرة أرضية تُظهر مدن CITIX MENA في الإمارات وعُمان",
       countries: [
-        { id: "uae", name: "الإمارات العربية المتحدة", cities: "أبوظبي · دبي · الشارقة", stat: "أكثر من 40 لوحة ذكية · شاشتان عملاقتان ثلاثيتا الأبعاد" },
+        { id: "uae", name: "الإمارات العربية المتحدة", cities: "أبوظبي · دبي · الشارقة", stat: "أكثر من 40 لوحة ذكية · شاشتان عملاقتان ثلاثيتا الأبعاد · شريكنا: بلدية أبوظبي" },
         { id: "oman", name: "عُمان", cities: "مسقط", stat: "مشروع أُطلق مع شركة النفط العُمانية" },
       ],
     },
@@ -657,6 +857,116 @@ export const dictionaries: Record<Locale, Dictionary> = {
           alt: "لوحة Jerry الذكية للمشاة في قاعة خرسانية، مع معلومات الطقس فوق الإعلان",
         },
       ],
+    },
+    collage: {
+      meta: {
+        title: "المنتجات | CITIX MENA",
+        description:
+          "جميع منتجات CITIX MENA في مكان واحد: لوحات الشوارع الذكية والشاشات العملاقة ثلاثية الأبعاد وشاشات الأماكن المغلقة وسيارات الأجرة والبرمجيات التي تديرها.",
+      },
+      title: "منتجاتنا",
+      sub: "لكل منتج وظيفته الخاصة، لكنه يعمل جزءاً من شبكة واحدة من الأدوات.",
+      open: "عرض",
+      close: "إغلاق",
+      prev: "المنتج السابق",
+      next: "المنتج التالي",
+      quote: "اطلب عرض سعر",
+      items: {
+        jumbo: {
+          name: "Jumbo",
+          tag: "أكبر شاشة زاوية ثلاثية الأبعاد",
+          text: "أكبر شاشات الزوايا لدينا، في مركز تسوق راقٍ تحيط به علامات فاخرة. شكلها الزاوي يجعل المحتوى ثلاثي الأبعاد غامراً، وجانبها الطويل يتسع لإعلانات سينمائية.",
+          alt: "شاشة Jumbo على زاوية مبنى داكن، يظهر عليها حرف X من شعار CITIX وكرات لامعة ثلاثية الأبعاد",
+          points: ["محتوى ثلاثي الأبعاد على وجهين", "معلومات حيّة تتزامن مع الإعلان", "تتكيّف مع الطقس ووقت اليوم"],
+          specs: [
+            { label: "المقاس", value: "10 × 40 م" },
+            { label: "الشاشة", value: "نحو 400 م²" },
+            { label: "الدورة", value: "دقيقتان، 8 فترات من 15 ثانية" },
+          ],
+        },
+        baloo: {
+          name: "Baloo",
+          tag: "شاشة زاوية عملاقة ثلاثية الأبعاد",
+          text: "برج رقمي على زاوية مبنى تجارة 1، يلتف فيه المحتوى ثلاثي الأبعاد حول حافة المبنى ويصل إلى السائقين من عدة اتجاهات.",
+          alt: "شاشات Baloo على زاوية مبنى تجارة 1 ليلاً، يظهر عليها حرف X من شعار CITIX",
+          points: ["تلتف حول زاوية المبنى", "تواجه حركة السير", "معلومات المدينة بملء الشاشة"],
+          specs: [
+            { label: "المقاس", value: "8 × 4 م لكل شاشة" },
+            { label: "الشاشة", value: "32 م²" },
+            { label: "الدورة", value: "دقيقتان، 8 فترات من 15 ثانية" },
+          ],
+        },
+        simba: {
+          name: "Simba",
+          tag: "شاشة عملاقة ثلاثية الأبعاد",
+          text: "شاشة كبيرة للمحتوى ثنائي وثلاثي الأبعاد، تواجه حركة السير الكثيفة مباشرة ويراها آلاف العابرين يومياً.",
+          alt: "أحد جناحي شاشة Simba المنحنية ليلاً فوق أشجار النخيل",
+          points: ["محتوى ثنائي وثلاثي الأبعاد", "تواجه حركة السير الكثيفة مباشرة", "لحملات قوية الأثر"],
+          specs: [{ label: "الدورة", value: "دقيقتان، 10 فترات من 15 ثانية" }],
+        },
+        tom: {
+          name: "Tom",
+          tag: "لوحة ذكية على الطرق",
+          text: "تقدّم Tom للسائقين معلومات مفيدة في الوقت الحقيقي. معلومات المدينة في الأعلى تلفت الأنظار، وإعلانك أسفلها مباشرة.",
+          alt: "لوحة Tom الذكية في استوديو داكن، مع معلومات الطقس فوق الإعلان",
+          points: ["الطقس وحركة السير وجودة الهواء", "اتجاهات الشوارع والمعالم", "إعلانات تتغيّر مع الوقت والطقس"],
+          specs: [
+            { label: "المقاس", value: "7 × 2 م" },
+            { label: "الدورة", value: "دقيقتان، 12 فترة من 10 ثوانٍ" },
+          ],
+        },
+        jerry: {
+          name: "Jerry",
+          tag: "لوحة ذكية للمشاة",
+          text: "لوحة ذكية للممرات المزدحمة تجمع معلومات المدينة والإعلان الرقمي والتحليلات في الوقت الحقيقي، على مستوى النظر.",
+          alt: "لوحة Jerry الذكية للمشاة في استوديو داكن، مع معلومات الطقس فوق الإعلان",
+          points: ["أكثر من 30 أداة متكيّفة", "واي فاي مجاني وشحن للهواتف", "خدمة طوارئ SOS اختيارية"],
+          specs: [
+            { label: "المقاس", value: "2.6 × 1 م" },
+            { label: "الدورة", value: "دقيقتان، 12 فترة من 10 ثوانٍ" },
+          ],
+        },
+        pillar: {
+          name: "Smart Pillar",
+          tag: "لمحطات الوقود",
+          text: "تحوّل Smart Pillar محطات الوقود إلى نقاط رقمية: معلومات مفيدة للسائقين، ومصدر إعلاني جديد لأصحاب المحطات.",
+          alt: "لوحة Smart Pillar في استوديو داكن، مع تذكير بحزام الأمان واتجاهات الشوارع فوق الإعلان",
+          points: ["أسعار الوقود والمواقف ومحطات الشحن", "عروض المحطة إلى جانب إعلانات العلامات", "تُدار من Citix OS"],
+          specs: [],
+        },
+        shark: {
+          name: "Shark",
+          tag: "لأسطح سيارات الأجرة",
+          text: "تحوّل Shark أساطيل سيارات الأجرة إلى شبكة إعلامية متحركة تصل إلى كل طريق وكل حي.",
+          alt: "لوحة Shark على سطح سيارة أجرة، يظهر عليها 300% بأضواء حمراء",
+          points: ["حملات بحسب الموقع الجغرافي", "محتوى يتكيّف في الوقت الحقيقي", "معلومات الطقس والسير والسلامة"],
+          specs: [],
+        },
+        xone: {
+          name: "X One",
+          tag: "لوحة ذكية داخلية",
+          text: "تربط X One الشاشات الداخلية في شبكة واحدة تعمل بتزامن تام وتجمع بين الإعلان ومعلومات المدينة الذكية.",
+          alt: "شاشة X One داخلية معلّقة من السقف تعرض إعلان هاتف",
+          points: ["شاشات بتزامن تام", "للمراكز التجارية والنوادي والصيدليات والمتاجر", "تُدار من Citix OS"],
+          specs: [],
+        },
+        smartbox: {
+          name: "Smart Box",
+          tag: "يربط أي شاشة",
+          text: "جهاز صغير سهل التركيب يحوّل الشاشة الرقمية الموجودة إلى لوحة ذكية على شبكتنا.",
+          alt: "رسم خطي لجهاز Smart Box بجانب شاشة إعلانية معلّقة",
+          points: ["جهاز واحد لكل شاشة", "معلومات المدينة الذكية والإعلانات", "إدارة الحملات والتحليلات"],
+          specs: [],
+        },
+        citixos: {
+          name: "Citix OS",
+          tag: "منصة برمجية",
+          text: "تدير Citix OS شبكة اللوحات الذكية كاملة: المحتوى والبيانات والتحليلات في مكان واحد، بتحكم كامل وشفافية لأصحاب المواقع والمعلنين.",
+          alt: "موجة من النقاط الحمراء المضيئة",
+          points: ["أصحاب المواقع يختارون الأدوات ويراقبون الشاشات", "المعلنون يحجزون المواقع ويجدولون الإعلانات", "تقارير مباشرة وإثبات عرض"],
+          specs: [],
+        },
+      },
     },
     projects: {
       eyebrow: "مشاريعنا",
@@ -726,17 +1036,38 @@ export const dictionaries: Record<Locale, Dictionary> = {
         },
         {
           title: "الإبداع",
-          text: "يبني فريقنا الإبداعي الداخلي الفكرة معك، من الفيديو السينمائي إلى المحتوى ثلاثي الأبعاد المصمّم لشكل كل شاشة.",
+          text: "يبني فريقنا الإبداعي الداخلي الفكرة معك، من الفيديو السينمائي والمحتوى ثلاثي الأبعاد المصمّم لشكل كل شاشة إلى الواقع المعزّز الذي ينقل حملتك من الشارع إلى الهاتف.",
         },
         {
           title: "المزامنة",
-          text: "يُعرض إعلانك إلى جانب أدواتنا الذكية ويتكيّف تلقائياً مع الطقس ووقت اليوم ويوم الأسبوع والعطلات الرسمية، وكل ذلك يُدار من Citix OS.",
+          text: "يُعرض إعلانك إلى جانب أدواتنا الذكية ويتكيّف تلقائياً مع الطقس ووقت اليوم ويوم الأسبوع والعطلات الرسمية، ويضيف BluePortal محتوى مباشراً من شبكات التواصل والتطبيقات. وكل ذلك يُدار من Citix OS.",
         },
         {
           title: "القياس",
           text: "يجب أن تحقق كل حملة أثراً قابلاً للقياس. تقرأ الكاميرات وأجهزة الاستشعار المدمجة حركة الشارع، وقاست دراسة لتتبّع العين في حركة مرور حقيقية زيادة بنسبة 53% في التحويل مقارنة باللوحات الإعلانية التقليدية.",
         },
       ],
+    },
+    landowners: {
+      eyebrow: "لأصحاب المواقع",
+      title: "أطلق كامل إمكانات موقعك",
+      lines: [
+        "نتولى تركيب الشبكة وتشغيلها وصيانتها من دون أي تكلفة عليك.",
+        "وأنت تحقق إيرادات وترتقي بمساحتك العامة بتقنيات المدينة الذكية.",
+      ],
+      cta: "اعرض موقعك",
+      pause: "أوقف حركة الصور",
+      play: "شغّل حركة الصور",
+      alts: {
+        baloo: "Baloo، شاشتنا العملاقة ثلاثية الأبعاد على زاوية مبنى في الشارقة",
+        pillarTraffic: "Smart Pillar في محطة نفط عُمان مع مرور السيارات",
+        tomDay: "Tom في أحد شوارع جزيرة ياس في أبوظبي يعرض اتجاهات الطريق",
+        pillarNight: "Smart Pillar في محطة نفط عُمان في مسقط ليلاً",
+        jumbo: "Jumbo، شاشتنا العملاقة على زاوية مبنى",
+        pillarSunset: "Smart Pillar في محطة نفط عُمان في مسقط عند الغروب",
+        tomNight: "Tom في جزيرة ياس في أبوظبي ليلاً يرشد إلى ياس مول",
+        pillarStation: "Smart Pillar بجانب متاجر محطة نفط عُمان في مسقط",
+      },
     },
     cta: {
       status: "متاحون لحملات جديدة",
@@ -791,6 +1122,31 @@ export const dictionaries: Record<Locale, Dictionary> = {
           },
           "columns": [
             {
+              "title": "الإعلان",
+              "items": [
+                {
+                  "id": "blueportal",
+                  "label": "BluePortal",
+                  "text": "محتوى مباشر من شبكات التواصل والتطبيقات"
+                },
+                {
+                  "id": "adaptive",
+                  "label": "إعلانات متكيّفة",
+                  "text": "إعلانات تتغيّر مع الطقس والوقت والفعاليات"
+                },
+                {
+                  "id": "ar",
+                  "label": "الواقع المعزّز",
+                  "text": "حملات تصل إلى الهواتف والتطبيقات"
+                },
+                {
+                  "id": "threed",
+                  "label": "ثلاثي الأبعاد",
+                  "text": "عمق بصري على شاشات المدينة"
+                }
+              ]
+            },
+            {
               "title": "المنصة",
               "items": [
                 {
@@ -802,6 +1158,16 @@ export const dictionaries: Record<Locale, Dictionary> = {
                   "id": "software",
                   "label": "البرمجيات",
                   "text": "حلول خاصة بنا"
+                },
+                {
+                  "id": "blockchain",
+                  "label": "بلوك تشين",
+                  "text": "توصيل المحتوى"
+                },
+                {
+                  "id": "vpn",
+                  "label": "VPN",
+                  "text": "قنوات آمنة لتوصيل المحتوى"
                 }
               ]
             },
@@ -817,21 +1183,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
                   "id": "smartcity",
                   "label": "المدينة الذكية",
                   "text": "نظام معلوماتي سهل الدمج"
-                }
-              ]
-            },
-            {
-              "title": "توصيل آمن",
-              "items": [
-                {
-                  "id": "blockchain",
-                  "label": "بلوك تشين",
-                  "text": "توصيل المحتوى"
-                },
-                {
-                  "id": "vpn",
-                  "label": "VPN",
-                  "text": "قنوات آمنة لتوصيل المحتوى"
                 }
               ]
             }
@@ -985,7 +1336,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
                 {
                   "id": "partners",
                   "label": "الشركاء",
-                  "text": "المدن والعلامات التي نعمل معها"
+                  "text": "شركة النفط العُمانية وبلدية أبوظبي"
                 }
               ]
             }

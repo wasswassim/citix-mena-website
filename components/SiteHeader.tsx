@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Arrow from "@/components/Arrow";
-import MegaMenu from "@/components/MegaMenu";
+import MegaMenu, { itemHref } from "@/components/MegaMenu";
 import type { Locale, MegaKey, MegaMenuData } from "@/lib/i18n";
 
 /**
@@ -243,7 +243,7 @@ export default function SiteHeader(p: Props) {
                       .flatMap((c) => c.items)
                       .map((item) => (
                         <li key={item.id}>
-                          <Link href={n.href} onClick={() => setOpen(false)}>
+                          <Link href={itemHref(n.menu!.key, n.href, item.id)} onClick={() => setOpen(false)}>
                             {item.label}
                           </Link>
                         </li>

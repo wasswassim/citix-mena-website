@@ -1,0 +1,359 @@
+"use client";
+
+import Link from "next/link";
+import { type CSSProperties, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import Arrow from "@/components/Arrow";
+import SquareUnits from "@/components/SquareUnits";
+import { type Product, type ProductId, productIds } from "@/lib/i18n";
+
+/**
+ * All products page (Wassim, 25 Nov 2026: "an interactive card collage"), after the products slide of the company's
+ * site file: one dark mosaic that fills the screen, with the title in its centre card.
+ *
+ * Hover or keyboard focus: the card's column and the card itself grow while the others shrink and dim (flex-grow in
+ * app/globals.css), a red light follows the pointer, and the five products with a film play it. Click: the card
+ * expands into a detail view (View Transitions where the browser has them, otherwise it simply opens) with the
+ * previous and next product, also on the arrow keys. /en/products#tom opens Tom directly. Reduced motion: no growing,
+ * no film, no transition. Phones: a two-column collage, big screens across.
+ */
+type Media = { src: string; position?: string; film?: string; frame?: CSSProperties }; // frame: the film in its card
+const P = "/media/collage/";
+const F = "/media/products/";
+// Baloo's film fills the card's height (6:5, so 120cqh wide) with the screen 34.5% across: put that at the card's middle
+const SCREEN: CSSProperties = { objectPosition: "calc(50cqw - 41.4cqh) 50%", scale: 1.3, transformOrigin: "50% 56%" };
+const MEDIA: Record<ProductId, Media> = {
+  jumbo: { src: `${P}jumbo.webp`, position: "60% 50%", film: `${F}jumbo` },
+  baloo: { src: `${P}baloo.webp`, position: "50% 70%", film: `${F}baloo`, frame: SCREEN },
+  simba: { src: `${P}simba.webp`, position: "50% 20%", film: `${F}simba`, frame: { objectPosition: "50% 20%" } },
+  tom: { src: `${P}tom.webp`, film: `${F}tom-daynight` },
+  jerry: { src: `${P}jerry.webp`, film: `${F}jerry` },
+  pillar: { src: `${P}pillar.webp` },
+  shark: { src: `${P}shark.webp`, position: "50% 0%" },
+  xone: { src: `${P}xone.webp`, position: "50% 30%" },
+  smartbox: { src: `${P}smartbox.webp` },
+  citixos: { src: `${P}citixos.webp` },
+};
+
+// The mosaic: five columns, each a stack of cards; `grow` is a card's (or column's) share, `at` the column's place on
+// desktop. They are written in reading order, which is also the phone order: the title first, then the big screens.
+type Cell = { id: ProductId | "title"; grow: number };
+const COLUMNS: { at: number; grow: number; cells: Cell[] }[] = [
+  { at: 3, grow: 2.1, cells: [{ id: "title", grow: 0.75 }, { id: "jumbo", grow: 1.3 }, { id: "shark", grow: 1.1 }] },
+  { at: 1, grow: 0.95, cells: [{ id: "tom", grow: 2.1 }, { id: "xone", grow: 1.1 }] },
+  { at: 2, grow: 1.1, cells: [{ id: "baloo", grow: 1.7 }, { id: "smartbox", grow: 1 }] },
+  { at: 4, grow: 1, cells: [{ id: "simba", grow: 0.85 }, { id: "pillar", grow: 1.9 }] },
+  { at: 5, grow: 0.95, cells: [{ id: "jerry", grow: 1.9 }, { id: "citixos", grow: 0.95 }] },
+];
+
+type Props = {
+  title: string;
+  sub: string;
+  open: string;
+  close: string;
+  prev: string;
+  next: string;
+  quote: string;
+  pause: string;
+  play: string;
+  quoteHref: string;
+  items: Record<ProductId, Product>;
+};
+
+const grow = (g: number) => ({ "--g": g }) as CSSProperties;
+const isProduct = (id: string): id is ProductId => (productIds as readonly string[]).includes(id);
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export default function ProductCollage(p: Props) {
+  const titleId = useId();
+  const detailId = useId();
+  const [hovered, setHovered] = useState<ProductId | null>(null);
+  const [opened, setOpened] = useState<ProductId | null>(null);
+  const [morph, setMorph] = useState<ProductId | null>(null); // the card the detail view grows out of or back into
+  const [paused, setPaused] = useState(true);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const films = useRef<Partial<Record<ProductId, HTMLVideoElement | null>>>({});
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const detailFilm = useRef<HTMLVideoElement>(null);
+
+  // The product on its way in (state follows once the transition starts), so quick presses count from the right one
+  const target = useRef<ProductId | null>(null);
+  const last = useRef<ProductId | null>(null);
+  const turn = useRef(0);
+  const show = useCallback((id: ProductId | null) => {
+    const from = target.current;
+    if (id === from) return;
+    target.current = id;
+    if (id) last.current = id;
+    const apply = () => {
+      setOpened(target.current);
+      setHovered(null);
+      setPaused(true); // until the film really plays
+    };
+    if (!("startViewTransition" in document) || reducedMotion()) return apply();
+    const mine = ++turn.current;
+    // Opening grows the card into the detail view, closing shrinks it back; while open, the detail view has the name
+    flushSync(() => setMorph(from ? null : id));
+    const run = document.startViewTransition(() =>
+      flushSync(() => {
+        apply();
+        setMorph(target.current ? null : from);
+      }),
+    );
+    run.ready.catch(() => {}); // a quick second step skips the first one's transition
+    run.finished.finally(() => {
+      if (mine === turn.current) setMorph(null);
+    });
+  }, []);
+
+  const close = () => {
+    if (window.location.hash) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    show(null);
+  };
+  const step = (by: number) => {
+    if (!target.current) return;
+    const i = productIds.indexOf(target.current) + by;
+    show(productIds[(i + productIds.length) % productIds.length]);
+  };
+
+  // The dialog follows the state before the next paint, so the transition captures it open (or closed). Focus starts on
+  // "next", returns there when the focused control (a film's pause button) goes away, and on closing moves to the card
+  // of the product that was shown.
+  useLayoutEffect(() => {
+    const d = dialogRef.current;
+    if (!d) return;
+    if (opened) {
+      const opening = !d.open;
+      if (opening) d.showModal();
+      if (opening || !d.contains(document.activeElement)) nextRef.current?.focus();
+    } else if (d.open) {
+      d.close();
+      if (last.current) document.getElementById(last.current)?.querySelector("button")?.focus({ preventScroll: true });
+    }
+  }, [opened]);
+
+  // Address anchors (#tom) open that product: on arrival, with Back and Forward, and from a menu link while already on
+  // this page (Next changes the address without a hashchange event, so those clicks are watched).
+  useEffect(() => {
+    const read = () => {
+      const id = window.location.hash.slice(1);
+      show(isProduct(id) ? id : null);
+    };
+    const onLink = (e: MouseEvent) => {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target instanceof Element ? e.target.closest("a") : null;
+      const id = a?.hash.slice(1) ?? "";
+      if (a?.pathname === window.location.pathname && isProduct(id)) show(id);
+    };
+    const arrival = window.setTimeout(read); // flushSync may not run inside an effect
+    window.addEventListener("hashchange", read);
+    document.addEventListener("click", onLink);
+    return () => {
+      window.clearTimeout(arrival);
+      window.removeEventListener("hashchange", read);
+      document.removeEventListener("click", onLink);
+    };
+  }, [show]);
+
+  // Films: only the hovered or focused card plays, and it picks up where it stopped
+  useEffect(() => {
+    for (const id of productIds) {
+      const v = films.current[id];
+      if (!v) continue;
+      if (id === hovered && !opened && !reducedMotion()) v.play().catch(() => {});
+      else v.pause();
+    }
+  }, [hovered, opened]);
+  useEffect(() => {
+    if (!reducedMotion()) detailFilm.current?.play().catch(() => {});
+  }, [opened]);
+
+  const light = (e: React.PointerEvent<HTMLElement>) => {
+    const b = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--x", `${((e.clientX - b.left) / b.width) * 100}%`);
+    e.currentTarget.style.setProperty("--y", `${((e.clientY - b.top) / b.height) * 100}%`);
+  };
+
+  const card = ({ id, grow: g }: Cell) => {
+    if (id === "title")
+      return (
+        <div key={id} className="tile tile-title" style={grow(g)}>
+          <h1 id={titleId}>{p.title}</h1>
+          <p>{p.sub}</p>
+        </div>
+      );
+    const item = p.items[id];
+    const m = MEDIA[id];
+    return (
+      <article
+        key={id}
+        id={id}
+        className="tile"
+        data-id={id}
+        style={{ ...grow(g), "--i": productIds.indexOf(id) } as CSSProperties}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(id)}
+        onPointerLeave={() => setHovered((h) => (h === id ? null : h))}
+        onPointerMove={light}
+      >
+        <div className="tile-media" style={{ viewTransitionName: morph === id ? "product" : undefined }}>
+          <img src={m.src} alt={item.alt} fetchPriority={id === "jumbo" ? "high" : undefined} decoding="async" style={{ objectPosition: m.position }} />
+          {m.film && (
+            <video
+              ref={(el) => {
+                films.current[id] = el;
+              }}
+              style={m.frame}
+              muted
+              loop
+              playsInline
+              preload="none"
+              aria-hidden="true"
+              onPlaying={(e) => (e.currentTarget.dataset.on = "")}
+              onPause={(e) => delete e.currentTarget.dataset.on}
+            >
+              <source src={`${m.film}.mp4`} type="video/mp4" />
+              <source src={`${m.film}.webm`} type="video/webm" />
+            </video>
+          )}
+        </div>
+        <div className="tile-text">
+          <h2>{item.name}</h2>
+          <p>{item.tag}</p>
+        </div>
+        <p className="sr-only">
+          {item.text} {item.points.join(". ")}. {item.specs.map((s) => `${s.label}: ${s.value}`).join(". ")}
+        </p>
+        <button
+          type="button"
+          className="tile-open"
+          aria-haspopup="dialog"
+          onFocus={(e) => e.currentTarget.matches(":focus-visible") && setHovered(id)}
+          onBlur={() => setHovered((h) => (h === id ? null : h))}
+          onClick={() => show(id)}
+        >
+          <span className="sr-only">
+            {p.open} {item.name}
+          </span>
+          <span className="tile-go">
+            <Arrow />
+          </span>
+        </button>
+      </article>
+    );
+  };
+
+  const item = opened && p.items[opened];
+  const media = opened && MEDIA[opened];
+
+  return (
+    <section className="collage-page" aria-labelledby={titleId}>
+      <div className="collage">
+        {COLUMNS.map((col) => (
+          <div key={col.at} className="collage-col" style={{ ...grow(col.grow), order: col.at }}>
+            {col.cells.map(card)}
+          </div>
+        ))}
+      </div>
+
+      <dialog
+        ref={dialogRef}
+        className="detail"
+        aria-labelledby={detailId}
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
+        onPointerDown={(e) => e.target === e.currentTarget && close()}
+        onKeyDown={(e) => {
+          if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.ctrlKey || e.metaKey) return;
+          const forward = document.documentElement.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+          step(e.key === forward ? 1 : -1);
+        }}
+      >
+        {item && media && (
+          <div className="detail-panel" data-id={opened}>
+            <div className="detail-media" style={{ viewTransitionName: "product" }}>
+              <img className="detail-blur" src={media.src} alt="" aria-hidden="true" />
+              {media.film ? (
+                <video
+                  key={opened}
+                  ref={detailFilm}
+                  poster={media.src}
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-label={item.alt}
+                  onPlay={() => setPaused(false)}
+                  onPause={() => setPaused(true)}
+                >
+                  <source src={`${media.film}.mp4`} type="video/mp4" />
+                  <source src={`${media.film}.webm`} type="video/webm" />
+                </video>
+              ) : (
+                <img src={media.src} alt={item.alt} />
+              )}
+              {media.film && (
+                <button
+                  type="button"
+                  className="own-pause detail-pause"
+                  aria-label={paused ? p.play : p.pause}
+                  onClick={() => (paused ? detailFilm.current?.play().catch(() => {}) : detailFilm.current?.pause())}
+                >
+                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                    <path d={paused ? "M3 1.5 10 6 3 10.5Z" : "M2.5 1.5h2.5v9H2.5ZM7 1.5h2.5v9H7Z"} fill="currentColor" />
+                  </svg>
+                </button>
+              )}
+            </div>
+            <div className="detail-text">
+              <div className="detail-bar">
+                <p className="detail-count" aria-live="polite" aria-atomic="true">
+                  <span className="sr-only">{item.name}, </span>
+                  {productIds.indexOf(opened) + 1} / {productIds.length}
+                </p>
+                <button type="button" className="detail-btn detail-prev" aria-label={p.prev} onClick={() => step(-1)}>
+                  <Arrow />
+                </button>
+                <button type="button" ref={nextRef} className="detail-btn" aria-label={p.next} onClick={() => step(1)}>
+                  <Arrow />
+                </button>
+                <button type="button" className="detail-btn" aria-label={p.close} onClick={close}>
+                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                    <path d="m1.5 1.5 9 9m0-9-9 9" stroke="currentColor" strokeWidth="1.5" />
+                  </svg>
+                </button>
+              </div>
+              <div className="detail-body">
+                <p className="detail-tag">{item.tag}</p>
+                <h2 id={detailId}>{item.name}</h2>
+                <p className="detail-lead">{item.text}</p>
+                <ul>
+                  {item.points.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+                {item.specs.length > 0 && (
+                  <dl>
+                    {item.specs.map((s) => (
+                      <div key={s.label}>
+                        <dt>{s.label}</dt>
+                        <dd>
+                          <SquareUnits text={s.value} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                <Link className="btn-outline" href={p.quoteHref}>
+                  {p.quote}
+                  <Arrow />
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+      </dialog>
+    </section>
+  );
+}

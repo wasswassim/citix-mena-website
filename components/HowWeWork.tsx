@@ -11,7 +11,7 @@ import { Fragment, useEffect, useId, useRef, useState, type CSSProperties } from
  *  - in: the heading letters darken one after another as the section arrives (time-based, once revealed);
  *  - scrub: the baseline draws from mark to mark, a turning "x" at its tip; each step fades in as the line reaches it;
  *  - out: black horizontal blinds of uneven height close over the section from the bottom up, ending on the black of
- *    the contact section that follows.
+ *    the landowners section that follows.
  * Phones and reduced motion: nothing pins, the steps are simply shown.
  */
 type Step = { title: string; text: string };
@@ -25,8 +25,8 @@ const JITTER = [0.1, 0.02, 0.14, 0.05, 0.12, 0, 0.09, 0.03, 0.15, 0.06, 0.11, 0.
 const STEPS_FROM = 0.04;
 const STEPS_TO = 0.78;
 const OUT_FROM = 0.84;
-// after the blinds have closed the section stays pinned for HOW_HOLD of a screen more (CSS height); the contact
-// section fades in during it, so scrolling back up from the contact has room before the blinds reopen
+// after the blinds have closed the section stays pinned for HOW_HOLD of a screen more (CSS height); the
+// landowners section fades in during it, so scrolling back up from there has room before the blinds reopen
 export const HOW_HOLD = 0.25;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));

@@ -1043,6 +1043,560 @@ textarea {
   }
 }
 
+/* ---------- All products page (25 Nov 2026, components/ProductCollage.tsx) ----------
+   A mosaic of five flex columns that fills the screen. --g is a card's share of its column (or a column's share of the
+   row); the active card and its column multiply theirs, so the whole collage breathes around it. */
+.collage-page {
+  padding: 84px clamp(16px, 1.7vw, 32px) clamp(16px, 1.7vw, 32px);
+  background: var(--black);
+}
+
+.collage {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  gap: 10px;
+  height: calc(100svh - 84px - clamp(16px, 1.7vw, 32px));
+  min-height: 620px;
+}
+
+.collage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* the title is first in the page and for readers, and sits between Jumbo and Shark on screen */
+.tile-title {
+  order: 1;
+}
+
+.tile[data-id="shark"] {
+  order: 2;
+}
+
+.collage-col,
+.tile {
+  flex: var(--g) 1 0;
+  transition: flex-grow 0.7s var(--ease);
+}
+
+.tile {
+  --x: 50%;
+  --y: 50%;
+  position: relative;
+  contain: layout paint;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, #2b2b2b, var(--graphite) 60%);
+  color: var(--snow);
+}
+
+.tile-media,
+.tile-media > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tile-media {
+  container-type: size; /* a film can be placed by its card's size */
+}
+
+.tile-media > * {
+  object-fit: cover;
+  transition:
+    opacity 0.5s ease,
+    scale 0.9s var(--ease);
+}
+
+.tile-media > video {
+  opacity: 0;
+}
+
+.tile-media > video[data-on] {
+  opacity: 1;
+}
+
+/* text at the bottom, on a soft shade */
+.tile-text {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 56px clamp(12px, 1.2vw, 20px) clamp(12px, 1.2vw, 20px);
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.55) 50%, rgb(0 0 0 / 0.82));
+  pointer-events: none;
+}
+
+.tile-text h2 {
+  margin: 0;
+  font-size: clamp(18px, 1.5vw, 26px);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.tile-text p {
+  margin: 3px 0 0;
+  color: rgb(255 255 255 / 0.82);
+  font-size: clamp(13px, 0.95vw, 16px);
+  line-height: 1.3;
+}
+
+/* the Smart Box drawing stands on black, uncropped */
+.tile[data-id="smartbox"] {
+  background: var(--black);
+}
+
+.tile[data-id="smartbox"] img {
+  object-fit: contain;
+  object-position: 50% 0;
+}
+
+.detail-panel[data-id="smartbox"] .detail-blur {
+  display: none;
+}
+
+.tile-title {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px clamp(16px, 2vw, 40px);
+  text-align: center;
+}
+
+.tile-title h1 {
+  margin: 0;
+  font-size: clamp(32px, 3.5vw, 64px);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.tile-title p {
+  max-width: 40ch;
+  margin: 0;
+  color: rgb(255 255 255 / 0.8);
+  font-size: clamp(14px, 1.1vw, 18px);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+[dir="rtl"] :is(.tile-title h1, .tile-text h2, .detail-body h2) {
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+/* the whole card is the button; its light and its label show on hover or focus */
+.tile-open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: radial-gradient(220px circle at var(--x) var(--y), rgb(253 3 50 / 0.28), transparent 70%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.tile-open:focus-visible {
+  outline: 2px solid var(--snow);
+  outline-offset: -4px;
+}
+
+.tile-go {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  background: var(--red-calm);
+}
+
+.tile:has(.tile-open:focus-visible) .tile-open {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .tile:hover .tile-open {
+    opacity: 1;
+  }
+}
+
+/* touch: no light to follow, but the arrow shows that the card opens */
+@media (hover: none) {
+  .tile-open {
+    background: none;
+    opacity: 1;
+  }
+}
+
+/* detail view */
+html:has(.detail[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.detail {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: clamp(12px, 2.4vw, 40px);
+  border: 0;
+  background: transparent;
+  color: var(--snow);
+}
+
+.detail::backdrop {
+  background: rgb(0 0 0 / 0.82);
+}
+
+.detail-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--graphite);
+}
+
+.detail-media {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--black);
+}
+
+.detail-media > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* the same picture, blurred, fills what the uncropped one leaves free */
+.detail-media > .detail-blur {
+  object-fit: cover;
+  filter: blur(36px) brightness(0.55);
+  scale: 1.2;
+}
+
+.detail-pause {
+  inset-inline-start: 16px;
+  inset-block-end: 16px;
+}
+
+.detail-text {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: clamp(16px, 2vw, 36px);
+  overflow-y: auto;
+}
+
+.detail-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-count {
+  margin: 0;
+  margin-inline-end: auto;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 15px;
+}
+
+.detail-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+
+.detail-btn:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.detail-prev .btn-arrow {
+  rotate: 180deg;
+}
+
+.detail-body {
+  margin-block: auto;
+  padding-block: 24px;
+}
+
+.detail-tag {
+  margin: 0 0 8px;
+  color: rgb(255 255 255 / 0.7);
+  font-size: clamp(15px, 1.1vw, 18px);
+}
+
+.detail-body h2 {
+  margin: 0;
+  font-size: clamp(40px, 4.6vw, 84px);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.detail-lead {
+  max-width: 46ch;
+  margin: clamp(14px, 2.4vh, 24px) 0;
+  font-size: clamp(16px, 1.25vw, 20px);
+  line-height: 1.5;
+}
+
+.detail-body ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: rgb(255 255 255 / 0.86);
+}
+
+.detail-body li {
+  display: flex;
+  gap: 12px;
+  line-height: 1.4;
+}
+
+.detail-body li::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 2px;
+  margin-top: 0.65em;
+  background: var(--pulse);
+}
+
+.detail-body dl {
+  display: grid;
+  gap: 0;
+  margin: clamp(16px, 3vh, 28px) 0 0;
+}
+
+.detail-body dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.detail-body dt {
+  color: rgb(255 255 255 / 0.7);
+}
+
+.detail-body dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: end;
+}
+
+.detail-body .btn-outline {
+  margin-top: clamp(20px, 3.4vh, 32px);
+  padding: 12px 22px 12px 24px;
+}
+
+[dir="rtl"] .detail-body .btn-outline {
+  padding: 12px 24px 12px 22px;
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .collage-col:has(.tile-open:focus-visible) {
+    flex-grow: calc(var(--g) * 1.3);
+  }
+
+  .tile:has(.tile-open:focus-visible) {
+    flex-grow: calc(var(--g) * 1.45);
+  }
+
+  .collage:has(.tile-open:focus-visible) .tile:not(:has(.tile-open:focus-visible), .tile-title) .tile-media {
+    filter: brightness(0.55);
+  }
+
+  /* on load the cards settle in one after another */
+  .tile {
+    animation: tile-in 0.8s var(--ease) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+
+  .tile-media {
+    transition: filter 0.5s ease;
+  }
+}
+
+@media (hover: hover) and (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .collage-col:has(.tile[id]:hover) {
+    flex-grow: calc(var(--g) * 1.3);
+  }
+
+  .tile[id]:hover {
+    flex-grow: calc(var(--g) * 1.45);
+  }
+
+  .collage:has(.tile[id]:hover) .tile[id]:not(:hover) .tile-media {
+    filter: brightness(0.55);
+  }
+
+  .tile:hover .tile-media > img {
+    scale: 1.04;
+  }
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+    scale: 0.96;
+  }
+}
+
+/* the card grows into the detail view; clicks go through while it does */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(product) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(product),
+::view-transition-new(product) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 899px) {
+  .collage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: auto;
+    min-height: 0;
+  }
+
+  .collage-col {
+    display: contents;
+  }
+
+  .tile {
+    aspect-ratio: 3 / 4;
+  }
+
+  .tile:is([data-id="jumbo"], [data-id="simba"], [data-id="shark"]) {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 10;
+  }
+
+  .tile[data-id="simba"] {
+    aspect-ratio: 5 / 4; /* its picture is square */
+  }
+
+  .tile[data-id="citixos"] {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 9;
+  }
+
+  .tile:is(.tile-title, [data-id="shark"]) {
+    order: 0;
+  }
+
+  .tile-title {
+    grid-column: 1 / -1;
+    aspect-ratio: auto;
+    padding-block: 40px;
+  }
+
+  .tile-text h2 {
+    font-size: 20px;
+  }
+
+  .tile-text p {
+    font-size: 14px;
+  }
+
+  .detail {
+    padding: 0;
+  }
+
+  .detail-panel {
+    display: block;
+    overflow-y: auto;
+    border-radius: 0;
+  }
+
+  .detail-media {
+    height: 46svh;
+  }
+
+  .detail-text {
+    overflow: visible;
+  }
+
+  .detail-bar {
+    position: fixed;
+    inset: 12px 12px auto;
+    z-index: 1;
+  }
+
+  /* still announced */
+  .detail-count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .detail-btn {
+    background: rgb(0 0 0 / 0.6);
+  }
+
+  .detail-bar .detail-prev {
+    margin-inline-start: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collage-col,
+  .tile,
+  .tile-media > *,
+  .tile-open {
+    transition: none;
+  }
+
+  .detail-pause {
+    display: none;
+  }
+}
+
 /* ---------- Other pages ---------- */
 .coming-soon {
   min-height: 100dvh;
@@ -2389,6 +2943,30 @@ html[data-motion="ok"] .tunnel .tunnel-card {
   }
 }
 
+/* short laptop windows (150% display scaling): the pinned screen must hold the steps and the line */
+@media (min-width: 900px) and (max-height: 700px) and (prefers-reduced-motion: no-preference) {
+  html[data-motion="ok"] .how-pin {
+    padding-top: 92px;
+  }
+
+  .how-title {
+    font-size: clamp(52px, 11vh, 76px);
+  }
+
+  .how-sub {
+    max-width: 60ch;
+    margin-top: 8px;
+  }
+
+  .how-steps {
+    margin-top: 5vh;
+  }
+
+  .how-step {
+    padding-inline-end: 24px;
+  }
+}
+
 @media (max-width: 899px) {
   .how-grid {
     grid-template-columns: 1fr;
@@ -2444,12 +3022,245 @@ html[data-motion="ok"] .tunnel + .how:not(.is-revealed):not(:focus-within) .how-
   }
 }
 
+/* ---------- Landowners (25 Nov 2026, components/ui/cta-with-marquee.tsx) ----------
+   The 21st.dev CTA with marquee in plain CSS: text and a button on one side, two rows of square pictures running in
+   opposite directions up to the screen edge on the other. Desktop with motion: the section sits under the last screen
+   of the pinned How we work and fades in once the blinds have closed (see the query at the end of this block). */
+.own {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* two rows of squares that fit the screen below the header; 15vw keeps four of them wider than the column */
+  --tile: max(min(23vw, 40svh), 15vw);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 72px);
+  min-height: 100svh;
+  padding: clamp(96px, 12vh, 130px) 0 clamp(48px, 7vh, 88px);
+  padding-inline-start: var(--gutter);
+  overflow: hidden;
+  background: var(--black);
+  color: var(--snow);
+}
+
+.own-eyebrow {
+  margin: 0 0 clamp(16px, 2.4vh, 28px);
+  color: var(--pulse);
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.own-title {
+  margin: 0;
+  font-size: clamp(38px, 4.5vw, 80px);
+  line-height: 1.06;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+[dir="rtl"] :is(.own-title, .own-eyebrow) {
+  letter-spacing: 0;
+}
+
+[dir="rtl"] .own-title {
+  line-height: 1.25;
+}
+
+.own-lines {
+  display: grid;
+  gap: 8px;
+  max-width: 46ch;
+  margin: clamp(20px, 3.2vh, 32px) 0 clamp(24px, 4vh, 40px);
+  color: rgb(255 255 255 / 0.72);
+  font-size: clamp(16px, 1.3vw, 20px);
+  line-height: 1.5;
+}
+
+.own-lines p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.own-cta {
+  padding: 12px 22px 12px 24px;
+}
+
+[dir="rtl"] .own-cta {
+  padding: 12px 24px 12px 22px;
+}
+
+/* the scrambled letters lie over a see-through copy of the label, which keeps the width */
+.own-cta-text {
+  position: relative;
+}
+
+.own-cta-size {
+  opacity: 0;
+}
+
+.own-cta-live {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.own-rows {
+  position: relative;
+  min-width: 0;
+  direction: ltr; /* the rows run the same way in both languages */
+}
+
+.own-row {
+  display: flex;
+  overflow: hidden;
+}
+
+.own-track {
+  flex: none;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: marquee 36s linear infinite paused;
+}
+
+.own-track-reverse {
+  animation-direction: reverse;
+}
+
+.own[data-live] .own-track {
+  animation-play-state: running;
+}
+
+.own[data-live] .own-row:hover .own-track {
+  animation-play-state: paused;
+}
+
+.own-pause {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-start: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: var(--radius);
+  background: rgb(0 0 0 / 0.6);
+  color: var(--snow);
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+
+.own-pause:hover {
+  background: var(--black);
+}
+
+.own-track li {
+  flex: none;
+  width: var(--tile);
+  aspect-ratio: 1;
+}
+
+.own-track img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* fade in */
+.own-text > *,
+.own-rows {
+  transition:
+    opacity 0.9s ease,
+    translate 1.1s var(--ease);
+}
+
+.own-text > :nth-child(2) {
+  transition-delay: 0.08s;
+}
+
+.own-text > :nth-child(3) {
+  transition-delay: 0.16s;
+}
+
+/* the button keeps its own hover transition on top of the fade */
+.own-text > .own-cta {
+  transition:
+    opacity 0.9s ease 0.24s,
+    translate 1.1s var(--ease) 0.24s,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+html[data-motion="ok"] .own:not([data-shown], :has(:focus-visible)) :is(.own-text > *, .own-rows) {
+  opacity: 0;
+  translate: 0 28px;
+  transition-delay: 0s;
+}
+
+/* desktop with motion: under the last screen of the pinned How we work, see-through until the blinds have closed */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  html[data-motion="ok"] .how + .own {
+    z-index: 2;
+    margin-top: -100svh;
+  }
+
+  html[data-motion="ok"] .how + .own:not([data-shown], :has(:focus-visible)) {
+    background: transparent;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .own {
+    --tile: clamp(168px, 46vw, 300px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+    min-height: 0;
+    padding: 88px 0 64px;
+  }
+
+  .own-text {
+    padding-inline: var(--gutter);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .own-track {
+    animation: none;
+  }
+
+  .own-track[aria-hidden],
+  .own-pause {
+    display: none;
+  }
+
+  .own-track {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .own-track li {
+    width: 25%;
+  }
+
+  .own-text > *,
+  .own-text > .own-cta,
+  .own-rows {
+    transition: none;
+  }
+}
+
 /* ---------- Contact (21 Nov 2026, components/ContactCTA.tsx) ----------
    The 21st.dev "Let's work together" section in plain CSS: status line with a pulsing dot, a two-line heading that
    lifts on hover between two rules, a round arrow button; on click the original's click-out, then "Let's talk" with
-   two stacked buttons (the site's 4 px corner, filling with Pulse Red); Email grows into the form card.
-   Desktop with motion: the section sits under the last screen of the pinned How we work and fades in once the blinds
-   have closed (see the query at the end of this block). */
+   two stacked buttons (the site's 4 px corner, filling with Pulse Red); Email grows into the form card. */
 .lw {
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --x: 1;
@@ -3194,19 +4005,6 @@ html[data-motion="ok"] .tunnel + .how:not(.is-revealed):not(:focus-within) .how-
 
 .lw-note:empty {
   display: none;
-}
-
-/* desktop with motion: under the last screen of the pinned How we work, see-through until the blinds have closed */
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  html[data-motion="ok"] .how + .lw {
-    z-index: 2;
-    margin-top: -100svh;
-  }
-
-  html[data-motion="ok"] .how + .lw:not([data-shown]) {
-    background: transparent;
-    pointer-events: none;
-  }
 }
 
 @media (max-width: 600px) {

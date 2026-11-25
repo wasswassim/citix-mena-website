@@ -45,6 +45,25 @@ const THUMB: Record<string, string> = {
 
 // 24 × 24 line icons drawn for this site (stroke = currentColor)
 const ICON: Record<string, ReactNode> = {
+  blueportal: (
+    <>
+      <rect x="4" y="3" width="10" height="18" rx="1.5" />
+      <path d="M21 8h-9M15 5l-3 3 3 3M12 16h9M18 13l3 3-3 3" />
+    </>
+  ),
+  adaptive: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" />
+    </>
+  ),
+  ar: (
+    <>
+      <rect x="7" y="2.5" width="10" height="19" rx="1.5" />
+      <path d="m12 8 3.2 1.8v3.9L12 15.5l-3.2-1.8V9.8L12 8ZM8.8 9.8 12 11.6l3.2-1.8M12 11.6v3.9" />
+    </>
+  ),
+  threed: <path d="m12 2.5 8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2L12 2.5ZM3.5 7.2 12 12l8.5-4.8M12 12v9.5" />,
   hardware: (
     <>
       <rect x="6" y="6" width="12" height="12" rx="1.5" />
@@ -147,6 +166,9 @@ type Props = {
   onNavigate: () => void;
 };
 
+/** Smartboards sub-pages are cards on the products page for now; the other menus are "coming soon". */
+export const itemHref = (menuKey: MegaKey, href: string, id: string) => (menuKey === "smartboards" ? `${href}#${id}` : href);
+
 export default function MegaMenu({ id, menuKey, data, href, rtl, open, warm, onNavigate }: Props) {
   return (
     <div id={id} className="mega-panel" data-menu={menuKey} data-open={open || undefined} aria-hidden={!open}>
@@ -166,7 +188,7 @@ export default function MegaMenu({ id, menuKey, data, href, rtl, open, warm, onN
           <ul>
             {col.items.map((item) => (
               <li key={item.id}>
-                <Link href={href} className="mega-item" onClick={onNavigate} tabIndex={open ? undefined : -1}>
+                <Link href={itemHref(menuKey, href, item.id)} className="mega-item" onClick={onNavigate} tabIndex={open ? undefined : -1}>
                   {THUMB[item.id] ? (
                     <span className="mega-thumb">
                       {warm && <img src={THUMB[item.id]} alt="" loading="lazy" decoding="async" />}

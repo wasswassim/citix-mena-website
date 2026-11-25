@@ -909,6 +909,24 @@ Our Products section (Wassim, 15 Nov 2026): after About, the bluesqx product acc
 
 ## 23 Nov 2026: News menu, menu images, font fixes, 404 page (no generation, $0)
 - News opens a hover panel like the other menus, with Press and Stories (EN + AR, mobile menu and footer); all links go to coming-soon pages for now.
-- Each menu feature card has an image of its own in `media/web/menu/`, none repeated in the menu tiles: Solutions = the perfume scene of the hero (4 s), Smartboards = the real Tom night photo (deck slide 14, weather screen only, dark sky extended), Projects = the Pexels Sharjah road clip (S4, cool dusk grade), About = the Pexels Flag Island clip (S1), News = Jerry from the creative pack `digital arch.mp4` (15 s, background extended and faded). `-rtl` versions put the subject on the left for Arabic; the overlay is now dark on the text side only.
+- Each menu feature card has an image of its own in `media/web/menu/`, none repeated in the menu tiles: Solutions = the camera and CITIX MENA sign from the company film `TOM.mp4` (6.4 s, text cropped out; replaced the hero perfume scene the same day, Wassim wanted no Higgsfield image there), Smartboards = the real Tom night photo (deck slide 14, weather screen only, dark sky extended), Projects = the Pexels Sharjah road clip (S4, cool dusk grade), About = the Pexels Flag Island clip (S1), News = Jerry from the creative pack `digital arch.mp4` (15 s, background extended and faded). `-rtl` versions put the subject on the left for Arabic; the overlay is now dark on the text side only.
 - Fonts: form controls inherit Gilroy, "²" is a raised Gilroy 2 (`SquareUnits`), and the 404 page is ours (EN + AR) instead of the Next.js default.
 - Checked with headless Chrome (EN, AR, 1440 and 1024 px, no console errors); type check passes. Project stays $32.04 of $40.
+
+## 25 Nov 2026: landowners section (no generation, $0)
+- New section after How we work, from the 21st.dev CTA with marquee Wassim sent, rebuilt without Tailwind in `components/ui/cta-with-marquee.tsx`; text from the company site file, slide 4. It takes over the fade-in after How we work's blinds; the contact section now simply follows it.
+- Pictures in `media/web/landowners/` (720 px squares), our screens in public places (Wassim, 25 Nov): `baloo` (Tejara 1) and `jumbo` = pictures from `CITIX_MENA_screen_names_upd.pptx` (real photos or mock-ups: to confirm with the company); `pillar-traffic` = brand book p. 99; `pillar-night`, `pillar-sunset`, `pillar-station` = frames 0.95 s, 7.6 s, 5.4 s of the @citix_mena reel of 14 May 2026 (Smart Pillar for OOMCO, Sultan Qaboos University, Muscat); `tom-yas-day`, `tom-yas-night` = the Yas Island press photo credited to Citix MENA (invidis.com, Jan 2026). To replace with the originals from the company. Sources kept in `media/source/landowners/`. The Kazakhstan photos in the decks (Dizzy, X One, Shark) are not used.
+
+## All products page, card collage (2026-11-25, no generation, $0)
+
+Served from `media/web/collage/` (10 WebP); copies of the originals in `media/source/collage/` (git-ignored). Films reuse `media/web/products/`.
+
+| File | Source |
+|---|---|
+| tom, jerry, pillar, jumbo, baloo, citixos | MENA sales deck, product renders |
+| simba (picture and film) | MENA sales deck, videos on slides 51 and 52, right wing only (the middle shows a portrait of a person); the film shows both ads with 0.5 s fades; `media/web/products/simba.*` |
+| shark, xone | Crops of the company brief's products slide, slide captions cleaned off; low resolution; X One shows an Apple ad |
+| smartbox | Brand book p. 103 |
+| (none) | Citix Panel / Citix Platform is the same product as Citix OS, so it has no card of its own |
+
+The brief promises new product pictures; replace these when they arrive.
