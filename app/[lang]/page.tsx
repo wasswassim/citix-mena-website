@@ -11,11 +11,12 @@ import ProductCards from "@/components/ProductCards";
 import ProjectTunnel from "@/components/ProjectTunnel";
 import SiteLoader from "@/components/SiteLoader";
 import SiteShell from "@/components/SiteShell";
+import TrustedMarquee from "@/components/TrustedMarquee";
 import CtaWithMarquee from "@/components/ui/cta-with-marquee";
 import { TextWordFlip } from "@/components/ui/text-word-flip";
-import { logoStyle, trustedBrands } from "@/lib/brands";
 import { dictionaries, isLocale } from "@/lib/i18n";
 import { LOADER_SCRIPT } from "@/lib/loader";
+import { productHref } from "@/lib/routes";
 
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -35,8 +36,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <SiteLoader label={t.siteName} />
       <SiteShell lang={lang}>
         <main id="main" tabIndex={-1}>
-          {/* Hero v5 "The Orbit" in the bluesqx hero layout (runbook v5 P5): loop + flat 50% overlay, H1 top-start,
-              CTAs bottom-end, trusted-by marquee at the bottom. No dust overlay (dropped 15 Nov 2026). */}
+          {/* Hero: the Tom loop (26 Nov 2026) + flat 50% overlay, H1 top-start, CTAs bottom-end,
+              trusted-by marquee at the bottom. */}
           <section className="hero" aria-labelledby="hero-title">
             <HeroLoop alt={t.hero.imageAlt} />
             <div className="hero-overlay" aria-hidden="true" />
@@ -74,18 +75,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               </Link>
             </div>
 
-            <div className="trusted">
-              <p className="trusted-label">{t.hero.trusted}</p>
-              <div className="marquee">
-                {[0, 1].map((copy) => (
-                  <ul className="marquee-track" key={copy} aria-hidden={copy === 1 || undefined}>
-                    {trustedBrands.map((b) => (
-                      <li key={b.name} className="logo" role="img" aria-label={b.name} style={logoStyle(b.box)} />
-                    ))}
-                  </ul>
-                ))}
-              </div>
-            </div>
+            <TrustedMarquee label={t.hero.trusted} />
           </section>
 
           <CompanyFacts title={t.facts.title} facts={t.facts.items} />
@@ -106,6 +96,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             cta={t.products.cta}
             all={t.products.all}
             href={`/${lang}/products`}
+            cardHrefs={(["jumbo", "baloo", "tom", "jerry"] as const).map((id) => productHref(lang, id))}
             cards={t.products.cards}
           />
 

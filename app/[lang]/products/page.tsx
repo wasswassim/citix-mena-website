@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductCollage from "@/components/ProductCollage";
 import SiteShell from "@/components/SiteShell";
-import { dictionaries, isLocale } from "@/lib/i18n";
+import { dictionaries, isLocale, productIds, type ProductId } from "@/lib/i18n";
+import { productHref } from "@/lib/routes";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -34,9 +35,12 @@ export default async function ProductsPage({ params }: Props) {
           prev={c.prev}
           next={c.next}
           quote={c.quote}
+          learn={c.learn}
           pause={t.reach.pause}
           play={t.reach.play}
-          quoteHref={`/${lang}/coming-soon`}
+          learnHrefs={Object.fromEntries(productIds.map((id) => [id, productHref(lang, id)])) as Record<ProductId, string>}
+          callHref={`/${lang}/coming-soon`}
+          form={t.cta}
           items={c.items}
         />
       </main>

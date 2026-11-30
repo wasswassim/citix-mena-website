@@ -1,6 +1,13 @@
 "use client";
 
-import { Fragment, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 
 /**
  * How we work (v3, Wassim, 21 Nov 2026): layout and motion modelled on the "How we work" section of trionn.com/services
@@ -13,17 +20,34 @@ import { Fragment, useEffect, useId, useRef, useState, type CSSProperties } from
  *  - out: black horizontal blinds of uneven height close over the section from the bottom up, ending on the black of
  *    the reach section that follows.
  * Phones and reduced motion: nothing pins, the steps are simply shown.
+ *
+ * variant "tom" (Tom page, Wassim, 29 Nov 2026: "only the fade in reveal ... and the animation of the steps"): black,
+ * the page's own centred eyebrow / title / text, the same letter fade-in (once, when the section's top reaches 85 % of
+ * the screen) and the same steps drawn on scroll over a shorter pin; no blinds.
  */
 type Step = { title: string; text: string };
-type Props = { eyebrow: string; title: string; sub: string; stepLabel: string; steps: Step[]; rtl: boolean };
+type Props = {
+  eyebrow: string;
+  title: string;
+  sub: string;
+  stepLabel: string;
+  steps: Step[];
+  rtl: boolean;
+  variant?: "home" | "tom";
+};
 
 // blinds: heights in % of the screen (sum 100), drawn bottom-up with a little jitter
 const BLINDS = [5, 9, 3, 12, 6, 4, 10, 7, 3, 11, 5, 8, 4, 13];
-const JITTER = [0.1, 0.02, 0.14, 0.05, 0.12, 0, 0.09, 0.03, 0.15, 0.06, 0.11, 0.01, 0.13, 0.04];
+const JITTER = [
+  0.1, 0.02, 0.14, 0.05, 0.12, 0, 0.09, 0.03, 0.15, 0.06, 0.11, 0.01, 0.13,
+  0.04,
+];
 
 // share of the pinned scroll: steps draw over [STEPS_FROM, STEPS_TO], blinds close over [OUT_FROM, 1]
 const STEPS_FROM = 0.04;
 const STEPS_TO = 0.78;
+// the Tom variant has no blinds: the steps take the whole pinned run
+const TOM_STEPS_TO = 0.92;
 const OUT_FROM = 0.84;
 // after the blinds have closed the section stays pinned for HOW_HOLD of a screen more (CSS height); the
 // reach section fades in during it, so scrolling back up from there has room before the blinds reopen
@@ -31,7 +55,16 @@ export const HOW_HOLD = 0.25;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
-export default function HowWeWork({ eyebrow, title, sub, stepLabel, steps, rtl }: Props) {
+export default function HowWeWork({
+  eyebrow,
+  title,
+  sub,
+  stepLabel,
+  steps,
+  rtl,
+  variant = "home",
+}: Props) {
+  const tom = variant === "tom";
   const titleId = useId();
   const sectionRef = useRef<HTMLElement>(null);
   const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
@@ -45,12 +78,29 @@ export default function HowWeWork({ eyebrow, title, sub, stepLabel, steps, rtl }
   useEffect(() => {
     const el = sectionRef.current;
     const tunnel = el?.previousElementSibling;
-    if (!el || !(tunnel instanceof HTMLElement) || !tunnel.classList.contains("tunnel")) {
-      setRevealed(true);
-      return;
+    if (!el) return;
+    if (
+      !(tunnel instanceof HTMLElement) ||
+      !tunnel.classList.contains("tunnel")
+    ) {
+      // anywhere else: reveal once, when the section's top reaches 85 % of the screen
+      if (document.documentElement.dataset.motion !== "ok")
+        return setRevealed(true);
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            setRevealed(true);
+            io.disconnect();
+          }
+        },
+        { rootMargin: "0px 0px -15% 0px" },
+      );
+      io.observe(el);
+      return () => io.disconnect();
     }
     const check = () => {
-      if (document.documentElement.dataset.motion !== "ok") return setRevealed(true);
+      if (document.documentElement.dataset.motion !== "ok")
+        return setRevealed(true);
       setRevealed(el.getBoundingClientRect().top <= 2);
     };
     check();
@@ -67,24 +117,35 @@ export default function HowWeWork({ eyebrow, title, sub, stepLabel, steps, rtl }
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
-    const mq = window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
+    const mq = window.matchMedia(
+      "(min-width: 900px) and (prefers-reduced-motion: no-preference)",
+    );
     const n = steps.length;
     let raf = 0;
-    const set = (node: HTMLElement | null, name: string, v: number) => node?.style.setProperty(name, v.toFixed(4));
+    const set = (node: HTMLElement | null, name: string, v: number) =>
+      node?.style.setProperty(name, v.toFixed(4));
     const run = () => {
       raf = 0;
-      const pinned = mq.matches && document.documentElement.dataset.motion === "ok";
+      const pinned =
+        mq.matches && document.documentElement.dataset.motion === "ok";
       let p = 1;
       if (pinned) {
         const r = el.getBoundingClientRect();
-        p = clamp01(-r.top / Math.max(1, r.height - window.innerHeight * (1 + HOW_HOLD)));
+        p = clamp01(
+          -r.top /
+            Math.max(
+              1,
+              r.height - window.innerHeight * (tom ? 1 : 1 + HOW_HOLD),
+            ),
+        );
       }
-      const span = (STEPS_TO - STEPS_FROM) / n;
+      const span = ((tom ? TOM_STEPS_TO : STEPS_TO) - STEPS_FROM) / n;
       for (let i = 0; i < n; i++) {
         const v = pinned ? clamp01((p - STEPS_FROM - i * span) / span) : 1;
         set(stepRefs.current[i], "--p", v);
         set(segRefs.current[i], "--p", v);
       }
+      if (tom) return;
       const q = pinned ? clamp01((p - OUT_FROM) / (1 - OUT_FROM)) : 0;
       BLINDS.forEach((_, i) => {
         // bottom bands start first; each closes over 30 % of the exit
@@ -113,46 +174,71 @@ export default function HowWeWork({ eyebrow, title, sub, stepLabel, steps, rtl }
       window.removeEventListener("resize", queue);
       mq.removeEventListener("change", queue);
     };
-  }, [steps.length]);
+  }, [steps.length, tom]);
 
   // heading split for the letter reveal: letters in English, whole words in Arabic (letters would break the joining)
   const words = title.split(" ");
   let c = 0;
+  const heading = words.map((w, wi) => (
+    <Fragment key={wi}>
+      {wi > 0 && " "}
+      <span className="how-word" aria-hidden="true">
+        {rtl ? (
+          <span
+            className="how-char"
+            style={{ "--c": c++ * 2 } as CSSProperties}
+          >
+            {w}
+          </span>
+        ) : (
+          [...w].map((ch, ci) => (
+            <span
+              key={ci}
+              className="how-char"
+              style={{ "--c": c++ } as CSSProperties}
+            >
+              {ch}
+            </span>
+          ))
+        )}
+      </span>
+    </Fragment>
+  ));
 
   return (
     <section
       ref={sectionRef}
-      className={revealed ? "how is-revealed" : "how"}
-      data-header-theme="light"
+      className={`how${tom ? " how-tom" : ""}${revealed ? " is-revealed" : ""}`}
+      data-header-theme={tom ? undefined : "light"}
       aria-labelledby={titleId}
     >
       <div className="how-pin">
         <div className="how-grid">
-          <p className="how-eyebrow">{eyebrow}</p>
+          {tom ? (
+            <div className="how-head tp-center">
+              <p className="tp-eyebrow">{eyebrow}</p>
+              <h2 id={titleId} className="tp-h2" aria-label={title}>
+                {heading}
+              </h2>
+              <p className="tp-sub">{sub}</p>
+            </div>
+          ) : (
+            <p className="how-eyebrow">{eyebrow}</p>
+          )}
           <div className="how-main">
-            <h2 id={titleId} className="how-title" aria-label={title}>
-              {words.map((w, wi) => (
-                <Fragment key={wi}>
-                  {wi > 0 && " "}
-                  <span className="how-word" aria-hidden="true">
-                    {rtl ? (
-                      <span className="how-char" style={{ "--c": c++ * 2 } as CSSProperties}>
-                        {w}
-                      </span>
-                    ) : (
-                      [...w].map((ch, ci) => (
-                        <span key={ci} className="how-char" style={{ "--c": c++ } as CSSProperties}>
-                          {ch}
-                        </span>
-                      ))
-                    )}
-                  </span>
-                </Fragment>
-              ))}
-            </h2>
-            <p className="how-sub">{sub}</p>
+            {!tom && (
+              <>
+                <h2 id={titleId} className="how-title" aria-label={title}>
+                  {heading}
+                </h2>
+                <p className="how-sub">{sub}</p>
+              </>
+            )}
 
-            <ol className="how-steps" style={{ "--n": steps.length } as CSSProperties}>
+            <ol
+              className="how-steps"
+              style={{ "--n": steps.length } as CSSProperties}
+            >
               {steps.map((s, i) => (
                 <li
                   key={s.title}
@@ -178,29 +264,35 @@ export default function HowWeWork({ eyebrow, title, sub, stepLabel, steps, rtl }
                   ref={(node) => {
                     segRefs.current[i] = node;
                   }}
-                  className={i === steps.length - 1 ? "how-seg how-seg-last" : "how-seg"}
+                  className={
+                    i === steps.length - 1 ? "how-seg how-seg-last" : "how-seg"
+                  }
                 >
                   <span className="how-seg-line" />
                   <span className="how-mark how-mark-start" />
                   <span className="how-tip" />
-                  {i === steps.length - 1 && <span className="how-mark how-mark-end" />}
+                  {i === steps.length - 1 && (
+                    <span className="how-mark how-mark-end" />
+                  )}
                 </span>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="how-blinds" aria-hidden="true">
-          {BLINDS.map((h, i) => (
-            <span
-              key={i}
-              ref={(node) => {
-                blindRefs.current[i] = node;
-              }}
-              style={{ height: `${h}%` }}
-            />
-          ))}
-        </div>
+        {!tom && (
+          <div className="how-blinds" aria-hidden="true">
+            {BLINDS.map((h, i) => (
+              <span
+                key={i}
+                ref={(node) => {
+                  blindRefs.current[i] = node;
+                }}
+                style={{ height: `${h}%` }}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

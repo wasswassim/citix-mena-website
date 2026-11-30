@@ -4,8 +4,9 @@ import Link from "next/link";
 import { type CSSProperties, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Arrow from "@/components/Arrow";
+import QuoteForm from "@/components/QuoteForm";
 import SquareUnits from "@/components/SquareUnits";
-import { type Product, type ProductId, productIds } from "@/lib/i18n";
+import { type Dictionary, type Product, type ProductId, productIds } from "@/lib/i18n";
 
 /**
  * All products page (Wassim, 25 Nov 2026: "an interactive card collage"), after the products slide of the company's
@@ -14,8 +15,10 @@ import { type Product, type ProductId, productIds } from "@/lib/i18n";
  * Hover or keyboard focus: the card's column and the card itself grow while the others shrink and dim (flex-grow in
  * app/globals.css), a red light follows the pointer, and the five products with a film play it. Click: the card
  * expands into a detail view (View Transitions where the browser has them, otherwise it simply opens) with the
- * previous and next product, also on the arrow keys. /en/products#tom opens Tom directly. Reduced motion: no growing,
- * no film, no transition. Phones: a two-column collage, big screens across.
+ * previous and next product, also on the arrow keys. /en/products#tom opens Tom directly. In the detail view (Wassim,
+ * 30 Nov 2026): "Learn more" leads to the product's own page, and "Get a quote" grows into the contact form the way the
+ * contact section's Email button does (components/ContactCTA.tsx), with a call link beside Send. Reduced motion: no
+ * growing, no film, no transition. Phones: a two-column collage, big screens across.
  */
 type Media = { src: string; position?: string; film?: string; frame?: CSSProperties }; // frame: the film in its card
 const P = "/media/collage/";
@@ -54,11 +57,20 @@ type Props = {
   prev: string;
   next: string;
   quote: string;
+  learn: string;
   pause: string;
   play: string;
-  quoteHref: string;
+  /** each product's own page (lib/routes.ts) */
+  learnHrefs: Record<ProductId, string>;
+  callHref: string;
+  form: Dictionary["cta"];
   items: Record<ProductId, Product>;
 };
+
+// the form card's clip, as an inset from each edge (px), and its timing: the same as the contact section's
+const inset = (t: number, r: number, b: number, l: number) => `inset(${t}px ${r}px ${b}px ${l}px round 4px)`;
+const CARD_MS = 650;
+type Quote = "closed" | "open" | "closing";
 
 const grow = (g: number) => ({ "--g": g }) as CSSProperties;
 const isProduct = (id: string): id is ProductId => (productIds as readonly string[]).includes(id);
@@ -75,6 +87,12 @@ export default function ProductCollage(p: Props) {
   const films = useRef<Partial<Record<ProductId, HTMLVideoElement | null>>>({});
   const nextRef = useRef<HTMLButtonElement>(null);
   const detailFilm = useRef<HTMLVideoElement>(null);
+  const [quote, setQuote] = useState<Quote>("closed");
+  const quoteBtn = useRef<HTMLButtonElement>(null);
+  const quoteCard = useRef<HTMLDivElement>(null);
+  const quoteField = useRef<HTMLInputElement>(null);
+  const quoteTimer = useRef(0);
+  const quoteId = useId();
 
   // The product on its way in (state follows once the transition starts), so quick presses count from the right one
   const target = useRef<ProductId | null>(null);
@@ -168,6 +186,51 @@ export default function ProductCollage(p: Props) {
     if (!reducedMotion()) detailFilm.current?.play().catch(() => {});
   }, [opened]);
 
+  // "Get a quote": the form card starts clipped to the button and opens over the text; Back closes it onto the button
+  const buttonClip = () => {
+    const card = quoteCard.current?.getBoundingClientRect();
+    const btn = quoteBtn.current?.getBoundingClientRect();
+    if (!card || !btn) return inset(0, 0, 0, 0);
+    return inset(btn.top - card.top, card.right - btn.right, card.bottom - btn.bottom, btn.left - card.left);
+  };
+  useLayoutEffect(() => {
+    const card = quoteCard.current;
+    if (quote !== "open" || !card) return;
+    if (reducedMotion()) {
+      card.dataset.phase = "to";
+      quoteField.current?.focus({ preventScroll: true });
+      return;
+    }
+    card.style.transition = "none";
+    card.style.clipPath = buttonClip();
+    card.dataset.phase = "from";
+    void card.offsetWidth;
+    card.style.transition = "";
+    card.style.clipPath = inset(0, 0, 0, 0);
+    card.dataset.phase = "to";
+    window.clearTimeout(quoteTimer.current);
+    quoteTimer.current = window.setTimeout(() => quoteField.current?.focus({ preventScroll: true }), CARD_MS - 150);
+  }, [quote]);
+  const closeQuote = () => {
+    const card = quoteCard.current;
+    window.clearTimeout(quoteTimer.current);
+    const done = () => {
+      setQuote("closed");
+      quoteTimer.current = window.setTimeout(() => quoteBtn.current?.focus({ preventScroll: true }), 60);
+    };
+    if (!card || reducedMotion()) return done();
+    card.style.clipPath = buttonClip();
+    card.dataset.phase = "back";
+    setQuote("closing");
+    quoteTimer.current = window.setTimeout(done, CARD_MS);
+  };
+  // another product, or the view closing, puts the form away at once
+  useEffect(() => {
+    window.clearTimeout(quoteTimer.current);
+    setQuote("closed");
+  }, [opened]);
+  useEffect(() => () => window.clearTimeout(quoteTimer.current), []);
+
   const light = (e: React.PointerEvent<HTMLElement>) => {
     const b = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--x", `${((e.clientX - b.left) / b.width) * 100}%`);
@@ -260,12 +323,19 @@ export default function ProductCollage(p: Props) {
         className="detail"
         aria-labelledby={detailId}
         onCancel={(e) => {
+          // a second Escape without a click in between can't be held back by the browser: then the view just closes
+          if (!e.cancelable) return;
           e.preventDefault();
-          close();
+          if (quote === "open") closeQuote();
+          else if (quote === "closed") close();
         }}
-        onPointerDown={(e) => e.target === e.currentTarget && close()}
+        onClose={() => {
+          if (target.current) close(); // closed by the browser itself: catch the state up
+        }}
+        onPointerDown={(e) => e.target === e.currentTarget && quote === "closed" && close()}
         onKeyDown={(e) => {
           if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (quote !== "closed") return; // the arrows move the caret in the form
           const forward = document.documentElement.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
           step(e.key === forward ? 1 : -1);
         }}
@@ -307,49 +377,76 @@ export default function ProductCollage(p: Props) {
               )}
             </div>
             <div className="detail-text">
-              <div className="detail-bar">
-                <p className="detail-count" aria-live="polite" aria-atomic="true">
-                  <span className="sr-only">{item.name}, </span>
-                  {productIds.indexOf(opened) + 1} / {productIds.length}
-                </p>
-                <button type="button" className="detail-btn detail-prev" aria-label={p.prev} onClick={() => step(-1)}>
-                  <Arrow />
-                </button>
-                <button type="button" ref={nextRef} className="detail-btn" aria-label={p.next} onClick={() => step(1)}>
-                  <Arrow />
-                </button>
-                <button type="button" className="detail-btn" aria-label={p.close} onClick={close}>
-                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                    <path d="m1.5 1.5 9 9m0-9-9 9" stroke="currentColor" strokeWidth="1.5" />
-                  </svg>
-                </button>
-              </div>
-              <div className="detail-body">
-                <p className="detail-tag">{item.tag}</p>
-                <h2 id={detailId}>{item.name}</h2>
-                <p className="detail-lead">{item.text}</p>
-                <ul>
-                  {item.points.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-                {item.specs.length > 0 && (
-                  <dl>
-                    {item.specs.map((s) => (
-                      <div key={s.label}>
-                        <dt>{s.label}</dt>
-                        <dd>
-                          <SquareUnits text={s.value} />
-                        </dd>
-                      </div>
+              {/* under the open form, the text and its controls are out of reach */}
+              <div className="detail-under" inert={quote !== "closed"}>
+                <div className="detail-bar">
+                  <p className="detail-count" aria-live="polite" aria-atomic="true">
+                    <span className="sr-only">{item.name}, </span>
+                    {productIds.indexOf(opened) + 1} / {productIds.length}
+                  </p>
+                  <button type="button" className="detail-btn detail-prev" aria-label={p.prev} onClick={() => step(-1)}>
+                    <Arrow />
+                  </button>
+                  <button type="button" ref={nextRef} className="detail-btn" aria-label={p.next} onClick={() => step(1)}>
+                    <Arrow />
+                  </button>
+                  <button type="button" className="detail-btn" aria-label={p.close} onClick={close}>
+                    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                      <path d="m1.5 1.5 9 9m0-9-9 9" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="detail-body">
+                  <p className="detail-tag">{item.tag}</p>
+                  <h2 id={detailId}>{item.name}</h2>
+                  <p className="detail-lead">{item.text}</p>
+                  <ul>
+                    {item.points.map((t) => (
+                      <li key={t}>{t}</li>
                     ))}
-                  </dl>
-                )}
-                <Link className="btn-outline" href={p.quoteHref}>
-                  {p.quote}
-                  <Arrow />
-                </Link>
+                  </ul>
+                  {item.specs.length > 0 && (
+                    <dl>
+                      {item.specs.map((s) => (
+                        <div key={s.label}>
+                          <dt>{s.label}</dt>
+                          <dd>
+                            <SquareUnits text={s.value} />
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  <div className="detail-actions">
+                    <button
+                      ref={quoteBtn}
+                      type="button"
+                      className="btn-outline"
+                      aria-expanded={quote === "open"}
+                      aria-controls={quoteId}
+                      onClick={() => setQuote("open")}
+                    >
+                      {p.quote}
+                      <Arrow />
+                    </button>
+                    <Link className="btn-ghost" href={p.learnHrefs[opened]}>
+                      {p.learn}
+                      <Arrow />
+                    </Link>
+                  </div>
+                </div>
               </div>
+              {quote !== "closed" && (
+                <div ref={quoteCard} id={quoteId} className="lw-card detail-quote" inert={quote !== "open"}>
+                  <QuoteForm
+                    labels={p.form}
+                    callHref={p.callHref}
+                    onBack={closeQuote}
+                    firstFieldRef={quoteField}
+                    interest={item.name}
+                  />
+                </div>
+              )}
             </div>
           </div>
         )}

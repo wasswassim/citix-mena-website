@@ -3,8 +3,21 @@ import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { dictionaries, type Locale } from "@/lib/i18n";
 
-/** Header and footer around a page. `path` is the page's address after the language ("" for the homepage). */
-export default function SiteShell({ lang, path = "", children }: { lang: Locale; path?: string; children: ReactNode }) {
+/**
+ * Header and footer around a page. `path` is the page's address after the language ("" for the homepage).
+ * `quoteHref` points the header's "Get a quote" somewhere else, e.g. the Tom page's own contact section ("#contact").
+ */
+export default function SiteShell({
+  lang,
+  path = "",
+  quoteHref,
+  children,
+}: {
+  lang: Locale;
+  path?: string;
+  quoteHref?: string;
+  children: ReactNode;
+}) {
   const t = dictionaries[lang];
   const soon = `/${lang}/coming-soon`;
   const langSwitch = {
@@ -25,7 +38,7 @@ export default function SiteShell({ lang, path = "", children }: { lang: Locale;
           })),
           { label: t.header.nav.contact, href: soon },
         ]}
-        getInTouch={{ label: t.header.getInTouch, href: soon }}
+        getInTouch={{ label: t.header.getInTouch, href: quoteHref ?? soon }}
         langSwitch={langSwitch}
         menuOpen={t.header.menuOpen}
         menuClose={t.header.menuClose}

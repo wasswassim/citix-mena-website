@@ -930,3 +930,50 @@ Served from `media/web/collage/` (10 WebP); copies of the originals in `media/so
 | (none) | Citix Panel / Citix Platform is the same product as Citix OS, so it has no card of its own |
 
 The brief promises new product pictures; replace these when they arrive.
+
+## Hero "Tom, three places": empty places (2026-11-25, $0.276)
+
+Wassim: "OK $0.276". Model `marketing-studio/image`, 2k, medium, 1 variation each; reference: `layout.png` (flat colour guide). Prompts: `python scripts/hero_tom.py prompt`. Tom is the company's 3D model (`scripts/hero_tom_blender.py`), composited by `scripts/hero_tom_comp.py`. Project total $32.32 of the $40 cap.
+
+| Local file (`media/source/hero_tom/`, not committed) | Higgsfield request ID | Cost |
+|---|---|---|
+| desert_still_1.png | 01a21382-05f1-74e3-bec3-443a77ee8a21 | $0.092 |
+| creek_still_1.png | 01a21382-07e7-75db-8445-0ad9495f33b5 | $0.092 |
+| city_still_1.png | 01a21382-09e7-7914-ae7d-ed368bceb8f8 | $0.092 |
+
+### Round 2 (2026-11-25, $0.281)
+
+Round 1 places rejected (kept in `round1/`). Wassim: "OK $0.281": more dunes and a small oasis lake at sunset; an entirely different second place (flooded canyon with a natural arch); a city that feels like Dubai at night. Same model and settings, one layout guide per place (`guide_*.png`). Project total $32.60 of the $40 cap.
+
+| Local file (`media/source/hero_tom/`, not committed) | Higgsfield request ID | Cost |
+|---|---|---|
+| desert_still_r2_1.png | 01a21389-c1c3-7ea9-a7a2-2f1da22504ff | $0.093 |
+| canyon_still_r2_1.png | 01a21389-c38d-7a2e-97c7-82aa4fabcc30 | $0.094 |
+| city_still_r2_1.png | 01a21389-c535-7c22-a04e-3a1623070c8f | $0.094 |
+
+### Round 3 (2026-11-25, $0.192)
+
+Wassim: "OK $0.192". Second and third places remade after two reference screenshots (described in words, not uploaded): an old Emirati quarter at night; a modern Dubai street at blue hour with Tom on its far side. The desert of round 2 stays. Project total $32.79 of the $40 cap.
+
+| Local file (`media/source/hero_tom/`, not committed) | Higgsfield request ID | Cost |
+|---|---|---|
+| oldtown_still_r3_1.png | 01a21395-5195-745e-ab27-eee97b4b453f | $0.096 |
+| city_still_r3_1.png | 01a21395-537c-7542-b71d-067a34d9aa74 | $0.096 |
+
+### Clips (2026-11-25, $2.8185)
+
+Wassim: "OK $2.82". `kling-video/v4.0/image-to-video`, 5 s, 1080p, locked-off camera, one per place; first frame = the still as framed behind Tom (`{place}_first.png`, geometry only). 24 fps files played frame for frame at 25 fps. Measured: no camera drift, steady exposure. Project total $35.61 of the $40 cap.
+
+| Local file (`media/source/hero_tom/`, not committed) | Higgsfield request ID | Cost |
+|---|---|---|
+| desert_clip_1.mp4 | 01a2139e-a765-78e5-9214-575f719adf15 | $0.9395 |
+| oldtown_clip_1.mp4 | 01a2139e-aa1c-701b-b69e-1c072dd7ff54 | $0.9395 |
+| city_clip_1.mp4 | 01a2139e-abfd-72d0-bdfb-1468197611cf | $0.9395 |
+
+## Tom page zoom-out: the Dubai city forms on Tom's screen (26 Nov 2026, $1.5032)
+
+Wassim: "OK $1.50" (the first try was refused for lack of credits, nothing charged; he topped up). `kling-video/v4.0/image-to-video`, 8 s, 1080p, 9:16, 1 variation, locked-off camera (Blender makes the pull-back). First frame = the city as line art, last frame = Pexels 31084537 (Dubai Marina + Sheikh Zayed Road at night, Hassan Pasha, Pexels License) cropped 9:16 with the tower logos and road signs painted out; both made by `scripts/tom_zoom_dubai_frames.py`, clip by `scripts/tom_zoom_dubai_clip.py`. Result: line art for ~3 s, then the towers fill in from the skyline down, then the roads and traffic light up, ending on the photo. No readable text or logos. Project total $37.11 of the $40 cap.
+
+| Local file (`media/source/tom_page/dubai/`, not committed) | Higgsfield request ID | Cost |
+|---|---|---|
+| dubai_clip_1.mp4 | 01a217b9-c575-77e7-b88b-6feb05fe47b6 | $1.5032 |
