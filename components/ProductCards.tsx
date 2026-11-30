@@ -18,12 +18,29 @@ import SquareUnits from "@/components/SquareUnits";
  * over only when it reaches the end (loop). With reduced motion it never plays: the still stays.
  */
 type Card = { name: string; tag: string; text: string; alt: string };
-type Props = { title: string; sub: string; cta: string; all: string; href: string; cards: Card[] };
+type Props = {
+  title: string;
+  sub: string;
+  cta: string;
+  all: string;
+  href: string;
+  /** each card's own product page, in card order (lib/routes.ts) */
+  cardHrefs: string[];
+  cards: Card[];
+};
 
-type Media = { src: string; srcSet: string; position?: string; video: { mp4: string; webm: string } };
-const ANCHORS = ["jumbo", "baloo", "tom", "jerry"]; // the same products on the products page, in card order
+type Media = {
+  src: string;
+  srcSet: string;
+  position?: string;
+  video: { mp4: string; webm: string };
+};
 const P = "/media/products/";
-const clip = (n: string, poster: [string, string], position?: string): Media => ({
+const clip = (
+  n: string,
+  poster: [string, string],
+  position?: string,
+): Media => ({
   src: P + poster[1],
   srcSet: `${P}${poster[0]} 600w, ${P}${poster[1]} 1200w`,
   position,
@@ -33,7 +50,11 @@ const clip = (n: string, poster: [string, string], position?: string): Media => 
 // Order (Wassim, 17 Nov 2026): the big screens first, then Tom and Jerry. Must match products.cards in lib/i18n.ts.
 const MEDIA: Media[] = [
   {
-    ...clip("jumbo", ["jumbo-poster-800.webp", "jumbo-poster-1600.webp"], "55% 50%"),
+    ...clip(
+      "jumbo",
+      ["jumbo-poster-800.webp", "jumbo-poster-1600.webp"],
+      "55% 50%",
+    ),
     srcSet: `${P}jumbo-poster-800.webp 800w, ${P}jumbo-poster-1600.webp 1600w`,
   },
   clip("baloo", ["baloo-poster-600.webp", "baloo-poster-1200.webp"]),
@@ -41,7 +62,15 @@ const MEDIA: Media[] = [
   clip("jerry", ["jerry-poster-600.webp", "jerry-poster-1200.webp"]),
 ];
 
-export default function ProductCards({ title, sub, cta, all, href, cards }: Props) {
+export default function ProductCards({
+  title,
+  sub,
+  cta,
+  all,
+  href,
+  cardHrefs,
+  cards,
+}: Props) {
   const [open, setOpen] = useState(0);
   const [inView, setInView] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -54,7 +83,9 @@ export default function ProductCards({ title, sub, cta, all, href, cards }: Prop
     const sync = () => setReduced(mq.matches);
     sync();
     mq.addEventListener("change", sync);
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.15 });
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), {
+      threshold: 0.15,
+    });
     if (sectionRef.current) io.observe(sectionRef.current);
     return () => {
       mq.removeEventListener("change", sync);
@@ -68,7 +99,8 @@ export default function ProductCards({ title, sub, cta, all, href, cards }: Prop
   const [reveal, setReveal] = useState<"off" | "armed" | "in">("off");
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
     if (el.getBoundingClientRect().top < window.innerHeight * 0.8) return;
     setReveal("armed");
     const io = new IntersectionObserver(
@@ -97,7 +129,7 @@ export default function ProductCards({ title, sub, cta, all, href, cards }: Prop
     <section
       ref={sectionRef}
       className="products"
-      data-header-theme="light"
+
       data-reveal={reveal === "off" ? undefined : reveal}
       aria-labelledby="products-title"
     >
@@ -128,7 +160,9 @@ export default function ProductCards({ title, sub, cta, all, href, cards }: Prop
                   alt={c.alt}
                   loading="lazy"
                   decoding="async"
-                  style={m.position ? { objectPosition: m.position } : undefined}
+                  style={
+                    m.position ? { objectPosition: m.position } : undefined
+                  }
                 />
                 <video
                   ref={(el) => {
@@ -139,7 +173,9 @@ export default function ProductCards({ title, sub, cta, all, href, cards }: Prop
                   playsInline
                   preload="none"
                   aria-hidden="true"
-                  style={m.position ? { objectPosition: m.position } : undefined}
+                  style={
+                    m.position ? { objectPosition: m.position } : undefined
+                  }
                 >
                   <source src={m.video.mp4} type="video/mp4" />
                   <source src={m.video.webm} type="video/webm" />
@@ -166,7 +202,7 @@ export default function ProductCards({ title, sub, cta, all, href, cards }: Prop
                   </p>
                 </div>
                 <div className="prod-bottom">
-                  <Link className="btn-outline" href={`${href}#${ANCHORS[i]}`}>
+                  <Link className="btn-outline" href={cardHrefs[i]}>
                     {cta}
                     <Arrow />
                   </Link>

@@ -3,17 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Hero v5 "The Orbit": the 28 s glass-panel loop (oasis, perfume, camel, SUV), muted, behind the hero copy.
+ * Hero "Tom" (26 Nov 2026): the New Tom in a desert oasis, an old quarter at night and a city street, one steady camera
+ * push-in with hard cuts; the 14.4 s loop is played twice per file (28.8 s). Muted, behind the hero copy.
  * - The poster is a plain <img> rendered on the server (the LCP element); the video fades in over it once playing.
- * - Desktop/landscape gets the 16:9 loop, portrait screens the 9:16 reframe (media/web/hero/timing.json).
+ * - Desktop/landscape gets the 16:9 loop, portrait screens a 9:16 crop centred on Tom.
  * - prefers-reduced-motion: no video at all, the poster stays.
  * - Paused while off-screen or while the tab is hidden.
- * No dust overlay (dropped by Wassim, 15 Nov 2026).
  */
 const PORTRAIT = "(max-aspect-ratio: 4/5)";
 const SRC = {
-  wide: { mp4: "/media/hero/orbit_16x9.mp4", webm: "/media/hero/orbit_16x9.webm" },
-  tall: { mp4: "/media/hero/orbit_9x16.mp4", webm: "/media/hero/orbit_9x16.webm" },
+  wide: { mp4: "/media/hero/hero_tom_16x9.mp4", webm: "/media/hero/hero_tom_16x9.webm" },
+  tall: { mp4: "/media/hero/hero_tom_9x16.mp4", webm: "/media/hero/hero_tom_9x16.webm" },
 };
 
 export default function HeroLoop({ alt }: { alt: string }) {
@@ -62,8 +62,8 @@ export default function HeroLoop({ alt }: { alt: string }) {
   return (
     <div className="hero-media">
       <picture>
-        <source media={PORTRAIT} srcSet="/media/hero/orbit_9x16_poster.webp" />
-        <img src="/media/hero/orbit_16x9_poster.webp" alt={alt} width={1280} height={720} fetchPriority="high" />
+        <source media={PORTRAIT} srcSet="/media/hero/hero_tom_9x16_poster.webp" />
+        <img src="/media/hero/hero_tom_16x9_poster.webp" alt={alt} width={1280} height={720} fetchPriority="high" />
       </picture>
       {variant && (
         <video

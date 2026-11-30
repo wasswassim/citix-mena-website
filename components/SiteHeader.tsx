@@ -186,10 +186,18 @@ export default function SiteHeader(p: Props) {
           </ul>
         </nav>
         <div className="header-actions">
-          <Link className="btn-outline" href={p.getInTouch.href}>
-            {p.getInTouch.label}
-            <Arrow />
-          </Link>
+          {/* a same-page target (the Tom page's "#contact") is a plain link, so the contact section can catch the click */}
+          {p.getInTouch.href.startsWith("#") ? (
+            <a className="btn-outline" href={p.getInTouch.href}>
+              {p.getInTouch.label}
+              <Arrow />
+            </a>
+          ) : (
+            <Link className="btn-outline" href={p.getInTouch.href}>
+              {p.getInTouch.label}
+              <Arrow />
+            </Link>
+          )}
           <Link className="lang-switch" href={p.langSwitch.href} hrefLang={p.langSwitch.hrefLang}>
             {p.langSwitch.label}
           </Link>

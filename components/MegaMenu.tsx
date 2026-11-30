@@ -166,8 +166,9 @@ type Props = {
   onNavigate: () => void;
 };
 
-/** Smartboards sub-pages are cards on the products page for now; the other menus are "coming soon". */
-export const itemHref = (menuKey: MegaKey, href: string, id: string) => (menuKey === "smartboards" ? `${href}#${id}` : href);
+/** Tom has its own page (26 Nov 2026); the other smartboards are cards on the products page for now; the other menus are "coming soon". */
+export const itemHref = (menuKey: MegaKey, href: string, id: string) =>
+  menuKey !== "smartboards" ? href : id === "tom" ? `${href}/tom` : `${href}#${id}`;
 
 export default function MegaMenu({ id, menuKey, data, href, rtl, open, warm, onNavigate }: Props) {
   return (

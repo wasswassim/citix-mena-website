@@ -24,14 +24,30 @@ const SMOOTH_S = 0.45; // follow time constant: ~95% caught up after ~1.4 s
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-type Props = { title: string; paragraphs: string[]; ctaLine: string; cta: string; href: string };
+type Props = {
+  title: string;
+  paragraphs: string[];
+  ctaLine: string;
+  cta: string;
+  href: string;
+};
 
-export default function AboutStatement({ title, paragraphs, ctaLine, cta, href }: Props) {
+export default function AboutStatement({
+  title,
+  paragraphs,
+  ctaLine,
+  cta,
+  href,
+}: Props) {
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
-    if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      !section ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
     const words = [...section.querySelectorAll<HTMLElement>(".about-word")];
     if (!words.length) return;
     const total = STAGGER * (words.length - 1) + DUR;
@@ -93,7 +109,7 @@ export default function AboutStatement({ title, paragraphs, ctaLine, cta, href }
   }, []);
 
   return (
-    <section ref={sectionRef} className="about" data-header-theme="light" aria-labelledby="about-title">
+    <section ref={sectionRef} className="about" aria-labelledby="about-title">
       <h2 id="about-title" className="about-title">
         {title}
       </h2>

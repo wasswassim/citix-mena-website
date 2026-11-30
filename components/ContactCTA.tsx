@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import Arrow from "@/components/Arrow";
+import QuoteForm, { MailIcon, PhoneIcon } from "@/components/QuoteForm";
 
 /**
  * Contact (v3, Wassim, 21 Nov 2026): the 21st.dev "Let's work together" section rebuilt in plain CSS (no Tailwind or
@@ -13,7 +14,9 @@ import Arrow from "@/components/Arrow";
  *    off) and, half a second later, "Let's talk" with two stacked buttons in the original's "Book a call" style:
  *    Call (a phone or WhatsApp link later; the coming-soon page for now) and Email;
  *  - Email: the button grows into the contact form card. Back or Escape steps back.
- * The form is not connected to a backend yet: a submit only validates and then says plainly that nothing was sent.
+ *  - Any link to #contact on the page (Tom's calls to action, Wassim, 30 Nov 2026) scrolls here and opens the choice,
+ *    so the visitor lands on the Call and Email buttons; so does arriving with #contact in the address.
+ * The form (components/QuoteForm.tsx) is not connected to a backend yet.
  */
 type Props = {
   status: string;
@@ -45,18 +48,6 @@ const Chevron = () => (
     <path d="M3 1.5 7.5 6 3 10.5" />
   </svg>
 );
-const PhoneIcon = () => (
-  <svg className="lw-icon" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M5 4h3.5l1.6 4.2-2.2 1.4a11.5 11.5 0 0 0 6.5 6.5l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4Z" />
-  </svg>
-);
-const MailIcon = () => (
-  <svg className="lw-icon" viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="3" y="5" width="18" height="14" rx="1.5" />
-    <path d="m4 7 8 6 8-6" />
-  </svg>
-);
-
 // the card's clip, as an inset from each edge (px) with the site's corner
 const inset = (t: number, r: number, b: number, l: number) => `inset(${t}px ${r}px ${b}px ${l}px round 4px)`;
 const CARD_MS = 650;
@@ -98,7 +89,6 @@ export default function ContactCTA(p: Props) {
   }, []);
 
   const [view, setView] = useState<View>("idle");
-  const [sent, setSent] = useState(false);
 
   // clip of the card that matches the Email button exactly (both are laid out while the card is in the flow)
   const buttonClip = () => {
@@ -145,7 +135,6 @@ export default function ContactCTA(p: Props) {
     timer.current = window.setTimeout(() => {
       card.style.clipPath = "";
       delete card.dataset.phase;
-      setSent(false);
       setView("choose");
       // after the render that lifts inert
       timer.current = window.setTimeout(() => emailRef.current?.focus({ preventScroll: true }), 60);
@@ -155,7 +144,8 @@ export default function ContactCTA(p: Props) {
   useEffect(() => {
     if (view !== "choose" && view !== "form") return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      // only for this section: Escape in a dialog or the menu belongs to them
+      if (e.key !== "Escape" || e.defaultPrevented || !sectionRef.current?.contains(document.activeElement)) return;
       if (view === "form") closeForm();
       else backToIdle();
     };
@@ -163,10 +153,33 @@ export default function ContactCTA(p: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [view]);
 
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setSent(true);
-  };
+  // Links to #contact: scroll here and show the Call and Email buttons
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const arrive = () => {
+      setShown(true);
+      setView((v) => (v === "idle" ? "choose" : v));
+      window.clearTimeout(timer.current);
+      // focus Call once the choice shows (not if the form was already open: Call is inert then)
+      timer.current = window.setTimeout(() => {
+        if (!callRef.current?.closest("[inert]")) callRef.current?.focus({ preventScroll: true });
+      }, reduce() ? 60 : 900);
+    };
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target instanceof Element ? e.target.closest("a") : null;
+      if (!a || a.hash !== "#contact" || a.pathname !== window.location.pathname) return;
+      e.preventDefault();
+      el.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" });
+      if (window.location.hash !== "#contact") window.history.pushState(null, "", "#contact");
+      arrive();
+    };
+    if (window.location.hash === "#contact") arrive();
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   const d = (n: number) => ({ "--d": n }) as CSSProperties;
 
@@ -261,60 +274,7 @@ export default function ContactCTA(p: Props) {
 
         {/* ---------- the Email button grown into the form card ---------- */}
         <div className="lw-card" id={f("card")} ref={cardRef} inert={view !== "form"}>
-          <div className="lw-card-inner">
-            <div className="lw-card-head">
-              <MailIcon />
-              <h3 className="lw-form-title">{p.formTitle}</h3>
-            </div>
-            <form className="lw-form" onSubmit={onSubmit} onChange={() => sent && setSent(false)}>
-              <div className="lw-field">
-                <label htmlFor={f("name")}>{p.fields.name}</label>
-                <input ref={firstFieldRef} id={f("name")} name="name" autoComplete="name" required />
-              </div>
-              <div className="lw-field">
-                <label htmlFor={f("company")}>{p.fields.company}</label>
-                <input id={f("company")} name="company" autoComplete="organization" />
-              </div>
-              <div className="lw-field">
-                <label htmlFor={f("email")}>{p.fields.email}</label>
-                <input id={f("email")} name="email" type="email" autoComplete="email" required />
-              </div>
-              <div className="lw-field">
-                <label htmlFor={f("phone")}>
-                  {p.fields.phone} <span className="lw-opt">({p.optional})</span>
-                </label>
-                <input id={f("phone")} name="phone" type="tel" autoComplete="tel" dir="ltr" />
-              </div>
-              <div className="lw-field lw-wide">
-                <label htmlFor={f("interest")}>{p.fields.interest}</label>
-                <select id={f("interest")} name="interest" defaultValue="" required>
-                  <option value="" disabled>
-                    {p.choose}
-                  </option>
-                  {p.interests.map((x) => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="lw-field lw-wide">
-                <label htmlFor={f("message")}>{p.fields.message}</label>
-                <textarea id={f("message")} name="message" rows={3} />
-              </div>
-              <div className="lw-form-actions lw-wide">
-                <button type="button" className="lw-back" onClick={closeForm}>
-                  <Arrow />
-                  {p.back}
-                </button>
-                <button type="submit" className="btn-outline">
-                  {p.submit}
-                  <Arrow />
-                </button>
-              </div>
-              <p className="lw-note lw-wide" role="status">
-                {sent ? p.sentNote : ""}
-              </p>
-            </form>
-          </div>
+          <QuoteForm labels={p} callHref={p.callHref} onBack={closeForm} firstFieldRef={firstFieldRef} />
         </div>
       </div>
     </section>

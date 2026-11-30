@@ -25,7 +25,11 @@ export default function CompanyFacts({ title, facts }: Props) {
 
   useEffect(() => {
     const section = sectionRef.current;
-    if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      !section ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
     // Already scrolled past (e.g. a reload halfway down the page): leave the final numbers in place.
     if (section.getBoundingClientRect().bottom < 0) return;
 
@@ -68,13 +72,17 @@ export default function CompanyFacts({ title, facts }: Props) {
   }, []);
 
   return (
-    <section ref={sectionRef} className="facts" data-header-theme="light" aria-labelledby="facts-title">
+    <section ref={sectionRef} className="facts" aria-labelledby="facts-title">
       <h2 id="facts-title" className="sr-only">
         {title}
       </h2>
       <ul className="facts-list">
         {facts.map((f, i) => (
-          <li key={f.label} className="fact" style={{ "--i": i } as React.CSSProperties}>
+          <li
+            key={f.label}
+            className="fact"
+            style={{ "--i": i } as React.CSSProperties}
+          >
             <p className="fact-num">
               <span data-count={f.value}>{fmt(f.value)}</span>
               {f.suffix}
