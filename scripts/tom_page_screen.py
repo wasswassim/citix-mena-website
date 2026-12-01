@@ -17,10 +17,13 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "media" / "source" / "tom_page"
 W, H = 900, 2700
 OPEN_FRAMES, ZOOM_FRAMES = 240, 96
-# the opening film: screen off until frame 18, on by 38; the company video plays from frame 30 and ends on frame 170,
-# then holds its last state (the heat widget above "Cool down - grab a Sprite!") for the widget and ad steps
+# the opening film: screen off until frame 18, on by 38; the company video plays from frame 30 and ends on frame 172,
+# then holds its last state (the heat widget above "Cool down - grab a Sprite!") for the widget and ad steps.
+# Retimed (Wassim, 30 Nov 2026): while the analytics step holds the whole Tom (frames 112-128, snap at 120) the video
+# is in its clean full-screen Sprite shot (clip frames 88-118: bottle, logo and "Melting under the sun?" all whole),
+# not in the wipe that cut the text off. (film frame, clip frame), straight lines between.
 POWER = (18, 38)
-PLAY = (30, 170)
+PLAY = ((30, 0), (108, 88), (132, 118), (172, 239))
 
 
 def smooth(x):
@@ -45,7 +48,7 @@ def opening(first=0):
     out.mkdir(parents=True, exist_ok=True)
     clip = sorted((OUT / "company_screen" / "frames").glob("*.png"))
     for f in range(first, OPEN_FRAMES):
-        k = round(smooth((f - PLAY[0]) / (PLAY[1] - PLAY[0])) * (len(clip) - 1))
+        k = round(np.interp(f, [x for x, _ in PLAY], [y for _, y in PLAY]) * (len(clip) - 1) / 239)
         im = cover(clip[k], 144, (W, H)).filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))
         power = smooth((f - POWER[0]) / (POWER[1] - POWER[0]))
         if power < 1:
