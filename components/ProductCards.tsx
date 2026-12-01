@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import Arrow from "@/components/Arrow";
 import SquareUnits from "@/components/SquareUnits";
+import { BASE_PATH } from "@/lib/base-path";
 
 /**
  * Our Products (Wassim, 15 Nov 2026): the layout and motion of the bluesqx product accordion, rebuilt in our own
@@ -35,7 +36,7 @@ type Media = {
   position?: string;
   video: { mp4: string; webm: string };
 };
-const P = "/media/products/";
+const P = `${BASE_PATH}/media/products/`;
 const clip = (
   n: string,
   poster: [string, string],

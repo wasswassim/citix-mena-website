@@ -1,0 +1,1880 @@
+/* Tom page styles (moved out of app/globals.css on 1 Dec 2026, so other pages no longer download them). */
+
+/* ======================================================================================================
+   Tom product page (26 Nov 2026, app/[lang]/products/tom): all black (the homepage's --black), site branding kept.
+   ====================================================================================================== */
+.tp {
+  background: var(--black);
+}
+
+/* ----- scroll films (components/ScrollFilm.tsx) ----- */
+.film {
+  position: relative;
+  background: var(--black);
+}
+
+.film-sticky {
+  position: relative;
+}
+
+.film-canvas,
+.film-pixels,
+.film-lines,
+.film-poster,
+.film-cue {
+  display: none;
+}
+
+/* phones, reduced motion, no JS: each beat is its still above its text */
+.film-beat {
+  padding: 0 var(--gutter) 56px;
+}
+
+.film-beat:first-of-type {
+  padding-top: 96px;
+}
+
+.film-still {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 20px;
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .film {
+    height: calc(var(--screens) * 100vh);
+  }
+
+  .film-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .film-poster,
+  .film-canvas,
+  .film-pixels,
+  .film-lines {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .film-poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .film[data-ready] .film-poster {
+    visibility: hidden;
+  }
+
+  .film-lines {
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  /* the pixel veil: crisp cells, no smoothing when the browser scales the canvas */
+  .film-pixels {
+    pointer-events: none;
+    image-rendering: pixelated;
+  }
+
+  .film-lines line {
+    stroke: rgb(255 255 255 / 0.7);
+    stroke-width: 1;
+  }
+
+  .film-lines circle {
+    fill: var(--snow);
+  }
+
+  .film-lines .film-ring {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.45);
+    stroke-width: 1;
+  }
+
+  .film-still {
+    display: none;
+  }
+
+  .film-beat {
+    position: absolute;
+    top: 50%;
+    width: min(440px, 34vw);
+    padding: 0;
+    opacity: var(--o, 0);
+    transform: translate(var(--x, 0), calc(-50% + var(--y, 0px)));
+    will-change: opacity, transform;
+  }
+
+  /* story mode's scroll cue (the 21st.dev Sticky Content Wrapper's): a label over three chevrons that pulse downward */
+  .film-cue {
+    display: flex;
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.6);
+    opacity: var(--cue, 1);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .film-cue svg {
+    width: 20px;
+    height: 28px;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .film-cue polyline {
+    animation: film-cue 1.4s ease-in-out infinite;
+  }
+
+  .film-cue polyline:nth-child(2) {
+    animation-delay: 0.22s;
+  }
+
+  .film-cue polyline:nth-child(3) {
+    animation-delay: 0.44s;
+  }
+
+  @keyframes film-cue {
+    0%,
+    100% {
+      opacity: 0.08;
+      transform: translateY(-3px);
+    }
+    50% {
+      opacity: 0.55;
+      transform: translateY(2px);
+    }
+  }
+
+  .film-beat:first-of-type {
+    padding-top: 0;
+  }
+
+  /* hidden beats stay in the reading order for screen readers; they only stop catching the pointer */
+  .film-beat:not([data-on]) {
+    pointer-events: none;
+  }
+
+  .film-start {
+    inset-inline-start: var(--gutter);
+  }
+
+  .film-end {
+    inset-inline-end: var(--gutter);
+  }
+}
+
+/* ----- type ----- */
+.tp-title {
+  margin: 0;
+  font-size: clamp(56px, 9vw, 132px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.tp-lead {
+  margin: 18px 0 0;
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.3;
+  color: rgb(255 255 255 / 0.85);
+}
+
+/* ----- calls to action (Wassim, 30 Nov 2026, placed like Apple's): all are links to #contact ----- */
+.tp-hero-cta {
+  margin-top: 28px;
+  padding: 10px 16px 10px 20px;
+}
+
+[dir="rtl"] .tp-hero-cta {
+  padding: 10px 20px 10px 16px;
+}
+
+/* Apple's "Learn more >": a text link in the brand red with the CITIX chevron */
+.tp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  color: var(--pulse);
+  font-size: 17px;
+  text-decoration: none;
+}
+
+.tp-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.tp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px 28px;
+  margin-top: 36px;
+}
+
+.tp-actions .btn-outline {
+  padding: 10px 16px 10px 20px;
+}
+
+[dir="rtl"] .tp-actions .btn-outline {
+  padding: 10px 20px 10px 16px;
+}
+
+.tp-actions .tp-link {
+  margin-top: 0;
+}
+
+/* "Watch the video" under the first carousel's title, after Apple's "Watch the film" */
+.tp-watch {
+  margin-top: 18px;
+}
+
+.watch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pulse);
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.watch-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.watch-mark svg {
+  margin-inline-start: 2px;
+}
+
+.watch-link:hover .watch-mark {
+  background: var(--pulse);
+  color: var(--snow);
+}
+
+.watch-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.watch-dialog {
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--snow);
+  overflow: visible;
+}
+
+.watch-dialog::backdrop {
+  background: rgb(0 0 0 / 0.88);
+  transition: opacity 0.45s ease;
+}
+
+.watch-dialog[data-closing]::backdrop {
+  opacity: 0;
+}
+
+@starting-style {
+  .watch-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* the card grows out of the link (VideoDialog sets the clip): the link's red first, then the film */
+.watch-card {
+  position: relative;
+  height: min(82svh, 1100px);
+  max-width: 92vw;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--black);
+  transition: clip-path 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.watch-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--red-calm);
+  pointer-events: none;
+  transition: opacity 0.4s ease 0.05s;
+}
+
+.watch-card[data-phase="to"]::before {
+  opacity: 0;
+}
+
+.watch-card[data-phase="back"]::before {
+  opacity: 0;
+  transition: none;
+}
+
+.watch-card:not([data-phase])::before {
+  opacity: 0;
+}
+
+.watch-card video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--black);
+}
+
+.watch-title {
+  margin: 14px 0 0;
+  font-size: 15px;
+  text-align: center;
+  color: rgb(255 255 255 / 0.7);
+  transition: opacity 0.3s ease 0.35s;
+}
+
+@starting-style {
+  .watch-dialog[open] .watch-title {
+    opacity: 0;
+  }
+}
+
+.watch-dialog[data-closing] .watch-title {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+.watch-close {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 50%;
+  background: rgb(22 22 22 / 0.7);
+  color: var(--snow);
+  cursor: pointer;
+}
+
+.watch-close:hover {
+  border-color: var(--snow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watch-card,
+  .watch-card::before,
+  .watch-title,
+  .watch-dialog::backdrop {
+    transition: none;
+  }
+}
+
+.tp-beat-title {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 800;
+  line-height: 1.08;
+}
+
+.tp-beat-text {
+  margin: 14px 0 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.72);
+}
+
+/* the opening story's steps: eyebrow, title, text, then a short list ruled like a spec sheet */
+.tp-beat-eyebrow {
+  margin: 0 0 14px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pulse);
+}
+
+.tp-beat-list {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.tp-beat-list li {
+  padding: 10px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+}
+
+[dir="rtl"] .tp-beat-eyebrow,
+[dir="rtl"] .film-cue {
+  letter-spacing: 0;
+}
+
+/* Section spacing as on the homepage (Wassim, 29 Nov 2026: "this way our website is coherent"): every section keeps
+   its own space above and below, the About section's clamp(56px, 6vw, 88px), so two sections sit 112-176 px apart. */
+.tp-section {
+  padding: clamp(56px, 6vw, 88px) var(--gutter);
+  background: var(--black);
+}
+
+.tp-eyebrow {
+  margin: 0 0 16px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.55);
+}
+
+[dir="rtl"] .tp-eyebrow {
+  letter-spacing: 0;
+}
+
+.tp-h2 {
+  max-width: 18ch;
+  margin: 0;
+  font-size: clamp(34px, 4.6vw, 64px);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.tp-sub {
+  max-width: 56ch;
+  margin: 20px 0 0;
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.tp-note {
+  margin: 28px 0 0;
+  font-size: 15px;
+  color: rgb(255 255 255 / 0.5);
+}
+
+/* ----- trusted-by strip on the opening film's bottom edge: the logos run over the film's last step, the label sits
+   under them, on the section below, so the strip ties the two together (Wassim, 27 Nov 2026) ----- */
+.tp-trusted {
+  --tp-logos: 56px; /* the logo row (40 px) and the space under it, inside the film */
+  position: relative;
+  z-index: 2;
+  padding-top: 24px;
+}
+
+.tp-trusted .trusted {
+  position: static;
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.tp-trusted .trusted-label {
+  margin: 18px 0 0;
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .tp-trusted {
+    margin-top: calc(-1 * var(--tp-logos));
+    padding-top: 0;
+  }
+
+  /* a soft shade under the strip, so the white logos read over the bright ad on Tom's screen */
+  .tp-trusted::before {
+    content: "";
+    position: absolute;
+    inset: -26vh 0 auto;
+    height: calc(26vh + var(--tp-logos)); /* ends at the film's bottom edge, where the black section starts */
+    z-index: -1;
+    /* taller, and eased (many stops along an ease-in curve), so it has no visible start line */
+    background: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0) 0%,
+      rgb(0 0 0 / 0.013) 8%,
+      rgb(0 0 0 / 0.049) 16%,
+      rgb(0 0 0 / 0.104) 24%,
+      rgb(0 0 0 / 0.175) 32%,
+      rgb(0 0 0 / 0.259) 40%,
+      rgb(0 0 0 / 0.352) 48%,
+      rgb(0 0 0 / 0.45) 56%,
+      rgb(0 0 0 / 0.55) 64%,
+      rgb(0 0 0 / 0.648) 72%,
+      rgb(0 0 0 / 0.741) 80%,
+      rgb(0 0 0 / 0.825) 88%,
+      rgb(0 0 0 / 0.91) 96%,
+      var(--black) 100%
+    );
+    pointer-events: none;
+  }
+}
+
+/* ----- centred sections (Wassim, 29 Nov 2026): titles and texts in the middle; analytics stays on the left ----- */
+.tp-center {
+  text-align: center;
+}
+
+.tp-center > .tp-h2,
+.tp-center > .tp-sub,
+.tp-center > .tp-note {
+  margin-inline: auto;
+}
+
+/* ----- Tom mockups from the sales deck (components/TomMock.tsx): the deck's Tom picture with its screen cut out,
+   the screen video under it. The opening is measured in scripts/tom_page_mockups.py: x 5-309, y 76-970 of 316 x 1136 */
+.mock {
+  position: relative;
+  flex: none;
+  height: 100%;
+  margin: 0;
+  aspect-ratio: 316 / 1136;
+}
+
+.mock-screen {
+  position: absolute;
+  top: 6.69%;
+  left: 1.58%;
+  width: 96.2%;
+  height: 78.7%;
+  object-fit: cover;
+  background: var(--black);
+}
+
+.mock-frame,
+.mock-picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mock-picture {
+  aspect-ratio: 386 / 1391;
+}
+
+/* ----- card carousel (components/MockCarousel.tsx), after the "Get the highlights" gallery of Apple's product pages:
+   wide rounded cards, the current one centred with its neighbours peeking, a sticky pill of dots and a round
+   play / pause button under them ----- */
+.mc {
+  --mc-card: min(1180px, calc(100vw - 2 * var(--gutter) - 64px));
+  margin: clamp(48px, 6vw, 80px) calc(-1 * var(--gutter)) 0;
+  text-align: start;
+}
+
+.mc-track {
+  display: flex;
+  gap: 20px;
+  margin: 0;
+  padding: 0 calc((100% - var(--mc-card)) / 2);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.mc-track::-webkit-scrollbar {
+  display: none;
+}
+
+.mc-card {
+  display: grid;
+  flex: 0 0 var(--mc-card);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+  height: clamp(560px, 76vh, 760px);
+  padding: clamp(40px, 4.5vw, 64px) clamp(32px, 6vw, 104px);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 28px;
+  background: radial-gradient(110% 90% at 80% 50%, #1b1b1d 0%, #0c0c0d 62%);
+  overflow: hidden;
+  scroll-snap-align: center;
+}
+
+.mc-text {
+  max-width: 32ch;
+}
+
+.mc-title {
+  margin: 0;
+  font-size: clamp(28px, 3.2vw, 48px);
+  font-weight: 800;
+  line-height: 1.08;
+}
+
+.mc-copy {
+  margin: 18px 0 0;
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.7);
+}
+
+.mc-mocks {
+  display: flex;
+  gap: clamp(16px, 2.4vw, 40px);
+  align-items: center;
+  height: 100%;
+}
+
+.mc-controls {
+  position: sticky;
+  bottom: 24px;
+  z-index: 3;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 28px;
+  pointer-events: none;
+}
+
+.mc-dots,
+.mc-play {
+  background: rgb(42 42 45 / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+  pointer-events: auto;
+}
+
+.mc-dots {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  height: 56px;
+  padding: 0 24px;
+  border-radius: 999px;
+}
+
+.mc-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.42);
+  cursor: pointer;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* a bigger target than the dot */
+.mc-dot::before {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+
+.mc-dot[aria-current] {
+  width: 48px;
+}
+
+.mc-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--snow);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: mc-fill var(--mc-ms) linear forwards paused;
+}
+
+[dir="rtl"] .mc-fill {
+  transform-origin: right;
+}
+
+.mc-fill[data-run] {
+  animation-play-state: running;
+}
+
+.mc-fill[data-done] {
+  animation: none;
+  transform: none;
+}
+
+@keyframes mc-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.mc-play {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--snow);
+  cursor: pointer;
+}
+
+.mc-dot:focus-visible,
+.mc-play:focus-visible {
+  outline: 2px solid var(--snow);
+  outline-offset: 3px;
+}
+
+@media (max-width: 899px) {
+  .mc {
+    --mc-card: calc(100vw - 2 * var(--gutter));
+  }
+
+  .mc-track {
+    gap: 12px;
+  }
+
+  .mc-card {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 28px;
+    height: auto;
+    padding: 32px 24px;
+    border-radius: 22px;
+  }
+
+  .mc-mocks {
+    justify-content: center;
+    height: min(58vh, 520px);
+  }
+}
+
+/* ----- the widget coverflow (components/ui/coverflow-carousel.tsx, the 21st.dev component in plain CSS) ----- */
+.cf {
+  margin: clamp(24px, 4vw, 48px) calc(-1 * var(--gutter)) 0;
+}
+
+.cf-stage {
+  position: relative;
+}
+
+.cf-frame {
+  padding: 40px 0;
+  overflow: hidden;
+  outline: none;
+  cursor: grab;
+}
+
+.cf-frame:active {
+  cursor: grabbing;
+}
+
+.cf-frame:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--pulse);
+}
+
+.cf-ring {
+  position: relative;
+  height: calc(var(--cf-card) * var(--cf-aspect));
+  transform-style: preserve-3d;
+  user-select: none;
+}
+
+.cf-card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--cf-card);
+  height: calc(var(--cf-card) * var(--cf-aspect));
+  will-change: transform;
+}
+
+.cf-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 20px 32px rgb(0 0 0 / 0.6));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cf-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(42 42 45 / 0.72);
+  color: var(--snow);
+  cursor: pointer;
+  transform: translateY(-50%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.cf-nav svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cf-prev {
+  left: var(--gutter);
+}
+
+.cf-next {
+  right: var(--gutter);
+}
+
+.cf-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 var(--gutter);
+}
+
+.cf-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.cf-subtitle {
+  margin: 6px 0 0;
+  font-size: 16px;
+  color: rgb(255 255 255 / 0.65);
+}
+
+.cf-dots {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.cf-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--snow);
+  opacity: 0.3;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+
+.cf-dot[aria-current="true"] {
+  opacity: 1;
+}
+
+.cf-nav:focus-visible,
+.cf-dot:focus-visible {
+  outline: 2px solid var(--snow);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cf-caption {
+    animation: cf-in 0.3s ease;
+  }
+}
+
+@keyframes cf-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ----- ad formats and BluePortal: three Tom mockups side by side, centred ----- */
+.tp-trio {
+  display: flex;
+  gap: clamp(16px, 5vw, 88px);
+  justify-content: center;
+  margin: clamp(48px, 6vw, 80px) auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tp-trio-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(92px, min(13vw, 17vh), 190px); /* the whole Tom fits on screen with its caption */
+}
+
+.tp-trio-item .mock {
+  width: 100%;
+  height: auto;
+}
+
+.tp-trio-item h3 {
+  margin: 28px 0 0;
+  font-size: clamp(17px, 1.6vw, 22px);
+  font-weight: 700;
+}
+
+.tp-trio-item p {
+  max-width: 22ch;
+  margin: 8px 0 0;
+  font-size: clamp(13px, 1.1vw, 16px);
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.65);
+}
+
+.tp-format-share {
+  margin-inline-start: 6px;
+  color: var(--pulse);
+  unicode-bidi: isolate;
+}
+
+@media (max-width: 640px) {
+  .tp-format-share {
+    display: block;
+    margin: 2px 0 0;
+  }
+}
+
+/* ----- proven attention (components/GlowStat.tsx), Apple's "PROLED XDR" moment rebuilt in CSS. Their WebGL glow
+   preset "display" (studied on apple.com, values ours): a tight blue-white edge (blur 4, exposure up to 2.15), a warm
+   grey halo (blur 6, 0.3) and a wide near-white bloom (blur 120, dilated 15, 0.6), added on top of the letters and
+   swept in from the left with a 400 px soft edge. Their blur sizes are for 112 px type, so ours are in em.
+   The scroll sets --sweep, --e, --gl, --solid, --s and --o. ----- */
+.glow {
+  --sweep: 1;
+  --e: 0.55;
+  --gl: 1;
+  --solid: 1;
+  --s: 1;
+  --o: 1;
+  --c: 0;
+  --th: 0;
+  position: relative;
+  background: var(--black);
+  /* the bloom box is wider than a phone screen; clip (not hidden) keeps the sticky pin working */
+  overflow-x: clip;
+}
+
+.glow-stage {
+  position: relative;
+}
+
+.glow-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(56px, 6vw, 88px) var(--gutter) 0;
+}
+
+.glow-num {
+  position: relative;
+  margin: 0;
+  font-size: clamp(120px, 22vw, 340px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  white-space: nowrap;
+  opacity: var(--o);
+  transform: scale(var(--s));
+}
+
+.glow-solid {
+  display: block;
+  color: #f5f5f7;
+  opacity: var(--solid);
+}
+
+/* the light: the same number, transparent, drawn only by its glow and added over the letters */
+.glow-light {
+  --edge: clamp(0, calc(var(--e) * 2.15), 1);
+  --edge2: clamp(0, calc(var(--e) * 2.15 - 1), 1);
+  position: absolute;
+  /* a box larger than the number, so the mask doesn't cut the wide bloom off at the letters' edges */
+  inset: -0.8em -1.2em;
+  padding: 0.8em 1.2em;
+  color: transparent;
+  text-shadow:
+    /* the charge's core: sharpens the letters drawn by light as it fills */
+    0 0 0.006em rgb(236 242 255 / calc(var(--c) * 0.85 + var(--flash))),
+    0 0 0.018em rgb(138 157 215 / var(--edge)),
+    0 0 0.036em rgb(138 157 215 / var(--edge2)),
+    0 0 0.054em rgb(191 187 185 / calc(var(--e) * 0.35)),
+    0 0 0.35em rgb(244 252 251 / calc(var(--e) * 0.3)),
+    0 0 1.07em rgb(244 252 251 / calc(var(--e) * 0.35));
+  mix-blend-mode: plus-lighter;
+  opacity: var(--gl);
+  /* charging: brighter as it fills, throbbing faster (GlowStat), then the pulse's flash */
+  filter: brightness(calc(1 + var(--c) * 0.45 + var(--th) * 0.28 + var(--flash) * 1.5));
+  transform: scale(calc(1 + var(--th) * 0.003 + var(--flash) * 0.025));
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 calc(var(--sweep) * 145% - 45%),
+    transparent calc(var(--sweep) * 145%)
+  );
+  mask-image: linear-gradient(90deg, #000 calc(var(--sweep) * 145% - 45%), transparent calc(var(--sweep) * 145%));
+}
+
+@property --flash {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* the pulse: the stored light released in one flash as the letters return */
+.glow[data-pulse] .glow-light {
+  animation: glow-pulse 2s linear;
+}
+
+/* a soft swell to the peak, then a long glide down (2 s, so it is noticed) */
+@keyframes glow-pulse {
+  0% {
+    --flash: 0;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  22% {
+    --flash: 1;
+    animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  100% {
+    --flash: 0;
+  }
+}
+
+.glow-copy {
+  padding: clamp(40px, 5vw, 64px) var(--gutter) clamp(56px, 6vw, 88px);
+}
+
+.glow-copy .tp-h2,
+.glow-copy .tp-sub,
+.glow-copy .tp-note {
+  margin-inline: auto;
+}
+
+.glow-h {
+  max-width: 20ch;
+}
+
+.glow-value {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+
+/* motion: a stage of two screens, the number pinned in the middle of the first */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="ok"] .glow-stage {
+    height: 200svh;
+  }
+
+  html[data-motion="ok"] .glow-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 0 var(--gutter);
+  }
+
+  html[data-motion="ok"] .glow-copy {
+    margin-top: -40svh; /* the words follow the number's exit instead of a blank screen */
+  }
+}
+
+/* ----- staggered reveal (components/StaggerReveal.tsx), Apple's StaggeredFadeIn: 30 px rise in 0.7 s and fade in
+   0.9 s, ease-in-out, 0.15 s between items, once. Hidden only with motion on and before the group is reached. ----- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="ok"] [data-stagger]:not([data-stagger-deep]) > *,
+  html[data-motion="ok"] [data-stagger-deep] [data-stagger-item] {
+    transition:
+      opacity 0.9s cubic-bezier(0.455, 0.03, 0.515, 0.955) calc(var(--si, 0) * 150ms),
+      transform 0.7s cubic-bezier(0.455, 0.03, 0.515, 0.955) calc(var(--si, 0) * 150ms);
+  }
+
+  html[data-motion="ok"] [data-stagger]:not([data-in]):not([data-stagger-deep]) > *,
+  html[data-motion="ok"] [data-stagger-deep]:not([data-in]) [data-stagger-item] {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  /* the dashboard's rings fill once the analytics block is in */
+  html[data-motion="ok"] [data-stagger]:not([data-in]) .os-ring-fill {
+    stroke-dashoffset: 100;
+  }
+}
+
+/* ----- analytics ----- */
+.tp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(40px, 6vw, 96px);
+  align-items: center;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.tp-points {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tp-points li {
+  padding: 14px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  font-size: 18px;
+}
+
+/* the example Citix OS screen (components/OsDashboard.tsx) */
+.os {
+  margin: 0;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 18px;
+  background: #0f0f10;
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.8);
+  overflow: hidden;
+  text-align: start;
+}
+
+.os-bar {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  background: #161617;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.os-dots {
+  display: flex;
+  gap: 6px;
+  direction: ltr;
+}
+
+.os-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.os-app {
+  font-weight: 700;
+}
+
+.os-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.os-nav {
+  margin: 0;
+  padding: 18px 10px;
+  border-inline-end: 1px solid rgb(255 255 255 / 0.08);
+  list-style: none;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.5);
+}
+
+.os-nav li {
+  padding: 8px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.os-nav .is-on {
+  background: rgb(253 3 50 / 0.14);
+  color: var(--snow);
+}
+
+.os-main {
+  padding: clamp(18px, 2vw, 28px);
+}
+
+.os-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.os-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.os-tag {
+  padding: 2px 8px;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 6px;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.os-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 0;
+}
+
+.os-metrics div {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.05);
+}
+
+.os-metrics dt {
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.55);
+}
+
+.os-metrics dd {
+  margin: 4px 0 0;
+  font-size: clamp(20px, 1.9vw, 28px);
+  font-weight: 800;
+  unicode-bidi: isolate;
+}
+
+.os-sub {
+  margin: 22px 0 10px;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.55);
+}
+
+.os-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.os-list li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 12px;
+}
+
+.os-ring {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  transform: rotate(-90deg);
+}
+
+.os-ring circle {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+.os-ring-track {
+  stroke: rgb(255 255 255 / 0.1);
+}
+
+.os-ring-fill {
+  stroke: var(--pulse);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--v));
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.455, 0.03, 0.515, 0.955) calc(600ms + var(--i) * 120ms);
+}
+
+.os-ring text {
+  fill: var(--snow);
+  font-size: 11px;
+  font-weight: 700;
+  transform: rotate(90deg);
+  transform-origin: 20px 20px;
+}
+
+.os-camp {
+  display: grid;
+  min-width: 0;
+}
+
+.os-camp-name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.os-camp-where {
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.5);
+}
+
+@media (max-width: 899px) {
+  .tp-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .os-nav {
+    display: none;
+  }
+
+  .os-body {
+    grid-template-columns: 1fr;
+  }
+
+  .os-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ----- ad formats and BluePortal: text on one side, the three Toms on the other ----- */
+.tp-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(40px, 5vw, 88px);
+  align-items: center;
+  max-width: 1280px;
+  margin: 0 auto;
+  box-sizing: content-box;
+}
+
+.tp-duo .tp-trio {
+  gap: clamp(12px, 2.5vw, 40px);
+  margin: 0;
+}
+
+.tp-duo .tp-trio-item {
+  width: clamp(84px, min(11vw, 17vh), 170px);
+}
+
+/* formats: the mockups on the left (mirrored in Arabic) */
+.tp-duo-flip .tp-duo-text {
+  order: 2;
+}
+
+@media (max-width: 899px) {
+  .tp-duo {
+    grid-template-columns: 1fr;
+  }
+
+  .tp-duo-flip .tp-duo-text {
+    order: 0;
+  }
+}
+
+/* ----- how a campaign runs (HowWeWork variant "tom"): black, centred heading, the homepage's motion ----- */
+.how-tom {
+  background: var(--black);
+  background-image: none;
+  color: var(--snow);
+}
+
+.how-tom .how-pin {
+  padding: clamp(56px, 6vw, 88px) var(--gutter);
+}
+
+.how-tom .how-grid {
+  grid-template-columns: 1fr;
+  max-width: 1280px;
+}
+
+.how-tom .how-head .tp-h2,
+.how-tom .how-head .tp-sub {
+  margin-inline: auto;
+}
+
+html[data-motion="ok"] .how-tom:not(.is-revealed) .how-char {
+  opacity: 0.18;
+}
+
+.how-tom .how-step-text {
+  color: rgb(255 255 255 / 0.65);
+}
+
+.how-tom .how-seg-line {
+  background: rgb(255 255 255 / 0.3);
+}
+
+.how-tom :is(.how-mark, .how-tip)::before,
+.how-tom :is(.how-mark, .how-tip)::after {
+  background: var(--snow);
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  /* steps over two screens of scroll, no blinds or hold */
+  html[data-motion="ok"] .how-tom {
+    height: calc(100svh + 200vh);
+  }
+
+  html[data-motion="ok"] .how-tom .how-pin {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 899px) {
+  .how-tom .how-step {
+    border-top-color: rgb(255 255 255 / 0.25);
+  }
+}
+
+/* ----- Why Tom: a yes / no table against a standard digital billboard, Tom's column lifted ----- */
+.tp-table {
+  width: 100%;
+  max-width: 920px;
+  margin: clamp(40px, 6vw, 72px) auto 0;
+  border-collapse: collapse;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.tp-table th,
+.tp-table td {
+  padding: 18px 16px;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  vertical-align: middle;
+}
+
+.tp-table thead th,
+.tp-table thead td {
+  border-top: 0;
+}
+
+.tp-table thead th {
+  padding-block: 22px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.55);
+}
+
+[dir="rtl"] .tp-table thead th {
+  letter-spacing: 0;
+}
+
+.tp-table thead .tp-us {
+  font-size: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--snow);
+}
+
+.tp-table tbody th {
+  font-weight: 600;
+  text-align: start;
+}
+
+.tp-table td {
+  width: 22%;
+  text-align: center;
+}
+
+.tp-table .tp-us {
+  background: rgb(255 255 255 / 0.05);
+}
+
+.tp-table thead .tp-us {
+  border-radius: 18px 18px 0 0;
+}
+
+.tp-table tbody tr:last-child .tp-us {
+  border-radius: 0 0 18px 18px;
+}
+
+.tp-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.tp-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tp-yes {
+  background: rgb(255 255 255 / 0.14);
+  color: var(--snow);
+}
+
+.tp-us .tp-yes {
+  background: var(--red-calm);
+}
+
+.tp-no {
+  border: 1px solid rgb(255 255 255 / 0.18);
+  color: rgb(255 255 255 / 0.38);
+}
+
+.tp-compare-note {
+  max-width: 70ch;
+  line-height: 1.55;
+}
+
+@media (max-width: 640px) {
+  .tp-table {
+    font-size: 15px;
+  }
+
+  .tp-table th,
+  .tp-table td {
+    padding: 14px 8px;
+  }
+
+  .tp-table thead th {
+    font-size: 11px;
+  }
+
+  .tp-table thead .tp-us {
+    font-size: 16px;
+  }
+
+  .tp-mark {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* ----- where Tom runs (components/TomNetworkMap.tsx): a live map in the deck's network look ----- */
+.nm {
+  position: relative;
+  max-width: 1280px;
+  height: clamp(540px, 78vh, 780px);
+  margin: clamp(40px, 6vw, 72px) auto 0;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 28px;
+  background: #0d0d0e;
+  text-align: start;
+  overflow: hidden;
+}
+
+.nm .nm-map {
+  /* beats maplibre-gl.css's .maplibregl-map { position: relative } */
+  position: absolute;
+  inset: 0;
+}
+
+.nm-panel {
+  position: absolute;
+  top: 24px;
+  inset-inline-start: 24px;
+  z-index: 2;
+  width: min(360px, calc(100% - 48px));
+  padding: 22px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 20px;
+  background: rgb(16 16 18 / 0.84);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.nm-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nm-item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--snow);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.nm-item:hover,
+.nm-item:focus-visible {
+  border-color: rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.06);
+}
+
+.nm-place {
+  margin: 0;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.55);
+}
+
+.nm-item-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.nm-item-count {
+  font-size: 14px;
+  color: var(--pulse);
+}
+
+.nm-title:focus {
+  outline: none;
+}
+
+.nm-title {
+  margin: 4px 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.nm-text {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.7);
+}
+
+.nm-count {
+  margin: 16px 0 0;
+  font-size: 15px;
+}
+
+.nm-count-n {
+  margin-inline-end: 6px;
+  font-size: 40px;
+  font-weight: 800;
+  vertical-align: -6px;
+}
+
+.nm-back {
+  margin-top: 18px;
+  padding: 8px 16px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--snow);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.nm-back:hover,
+.nm-back:focus-visible {
+  border-color: var(--snow);
+}
+
+.nm-approx {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.45);
+}
+
+.nm-pin {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-left: -11px; /* centres the dot on the place (the marker is anchored by its left edge) */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--snow);
+  font: inherit;
+  cursor: pointer;
+  transition: opacity 0.4s;
+}
+
+.nm-pin-flip {
+  flex-direction: row-reverse;
+  margin-right: -11px;
+  margin-left: 0;
+}
+
+/* maplibre writes an inline opacity on markers, so hiding needs visibility and !important */
+.nm-pin.is-hidden {
+  visibility: hidden;
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.nm-pin-dot {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--pulse);
+  box-shadow: 0 0 0 6px rgb(253 3 50 / 0.25);
+}
+
+.nm-pin-label {
+  padding: 6px 12px;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.82);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nm-pin:hover .nm-pin-label,
+.nm-pin:focus-visible .nm-pin-label {
+  border-color: var(--snow);
+}
+
+.nm-pin:focus-visible {
+  outline: none;
+}
+
+/* a Tom as in the deck's network maps: widget on top, ad below, a red base */
+.nm-tom {
+  position: relative;
+  width: 14px;
+  height: 42px;
+  border: 2px solid #111;
+  border-radius: 3px;
+  background: linear-gradient(#ff7a3a 0 38%, #1d4fbf 38% 100%);
+}
+
+.nm-tom::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  z-index: -1;
+  width: 24px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pulse);
+  transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nm-pin-dot::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border: 2px solid var(--pulse);
+    border-radius: 50%;
+    animation: nm-ping 2s ease-out infinite;
+  }
+
+  .nm-tom {
+    animation: nm-pop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
+    animation-delay: calc(1.6s + var(--i) * 70ms);
+  }
+}
+
+@keyframes nm-ping {
+  to {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+
+@keyframes nm-pop {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+}
+
+.nm .maplibregl-ctrl-attrib {
+  background: rgb(0 0 0 / 0.6);
+  color: rgb(255 255 255 / 0.6);
+}
+
+.nm .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+
+.nm .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+
+.nm .maplibregl-ctrl-group {
+  background: #1b1b1d;
+}
+
+.nm .maplibregl-ctrl-group button + button {
+  border-top-color: rgb(255 255 255 / 0.12);
+}
+
+.nm .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+
+@media (max-width: 699px) {
+  .nm {
+    height: 680px;
+    border-radius: 22px;
+  }
+
+  .nm-panel {
+    top: auto;
+    bottom: 16px;
+    inset-inline: 16px;
+    width: auto;
+    padding: 18px;
+  }
+
+  .nm-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .nm-item {
+    padding: 10px;
+  }
+
+  .nm-item-title {
+    font-size: 14px;
+  }
+
+  .nm-place,
+  .nm-item-count {
+    font-size: 11px;
+  }
+}

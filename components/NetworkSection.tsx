@@ -16,7 +16,7 @@ import { WireframeGlobe } from "@/components/ui/wireframe-globe";
  */
 type Country = { id: CountryId; name: string; cities: string; stat: string };
 type Props = { eyebrow: string; title: string; sub: string; hint: string; globeLabel: string; countries: Country[] };
-export type CountryId = "uae" | "oman";
+type CountryId = "uae" | "oman";
 
 // ISO 3166 numeric id (world-atlas) and city coordinates [lng, lat]; the first city is where the globe turns to
 const PLACES: Record<CountryId, { iso: string; cities: [number, number][] }> = {
@@ -96,7 +96,7 @@ export default function NetworkSection({ eyebrow, title, sub, hint, globeLabel, 
                   onMouseEnter={() => setActive(c.id)}
                   onFocus={() => setActive(c.id)}
                   onBlur={() => setActive(null)}
-                  onClick={() => setActive((a) => (a === c.id ? null : c.id))}
+                  onClick={() => setActive(c.id)}
                 >
                   <span className="network-name">{c.name}</span>
                   <span className="network-cities">{c.cities}</span>

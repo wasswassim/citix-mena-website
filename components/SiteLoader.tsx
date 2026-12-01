@@ -1,8 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { GlassIconReveal } from "@/components/ui/liquid-glass-logo-reveal";
+import dynamic from "next/dynamic";
 import { DARK_GLASS } from "@/lib/liquid-glass";
+import { BASE_PATH } from "@/lib/base-path";
+
+// the WebGL reveal in its own chunk, fetched only when the loader plays, so the homepage hydrates without it
+const GlassIconReveal = dynamic(
+  () => import("@/components/ui/liquid-glass-logo-reveal").then((m) => m.GlassIconReveal),
+  { ssr: false },
+);
 
 /**
  * Loading screen (Wassim, 17 Nov 2026): the CITIX X (cut from the official logo, media/web/brand/citix-x.png)
@@ -15,15 +22,15 @@ import { DARK_GLASS } from "@/lib/liquid-glass";
  * Click, tap or any key skips it.
  */
 const FADE_MS = 900; // the slide-up exit in app/globals.css
+// past this (a slow phone hydrating late) the loader just slides away: the CSS failsafe would hide it mid-animation
+// while the page stayed held, so the visitor would see the hero but could not scroll
+const LATE_MS = 4000;
 
 export default function SiteLoader({ label }: { label: string }) {
   const [active, setActive] = useState(false);
   const [out, setOut] = useState(false);
   const doneRef = useRef(false);
-
-  useEffect(() => {
-    if (document.documentElement.dataset.loader === "on") setActive(true);
-  }, []);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const finish = useCallback(() => {
     if (doneRef.current) return;
@@ -34,6 +41,14 @@ export default function SiteLoader({ label }: { label: string }) {
       setActive(false);
     }, FADE_MS);
   }, []);
+
+  useEffect(() => {
+    if (document.documentElement.dataset.loader !== "on") return;
+    const el = rootRef.current;
+    if (!el || performance.now() > LATE_MS || getComputedStyle(el).visibility === "hidden") return finish();
+    el.style.animation = "none"; // the script owns the exit from here, so the failsafe cannot hide it mid-reveal
+    setActive(true);
+  }, [finish]);
 
   useEffect(() => {
     if (!active) return;
@@ -54,13 +69,13 @@ export default function SiteLoader({ label }: { label: string }) {
   }, [active, finish]);
 
   return (
-    <div className={out ? "site-loader is-out" : "site-loader"} aria-hidden="true" onClick={finish}>
+    <div ref={rootRef} className={out ? "site-loader is-out" : "site-loader"} aria-hidden="true" onClick={finish}>
       {active && (
         <GlassIconReveal
           className="site-loader-glass"
           // the component sets position: relative inline, so the full-screen size must be inline too
           style={{ position: "absolute", inset: 0 }}
-          logo="/media/brand/citix-x-1024.png"
+          logo={`${BASE_PATH}/media/brand/citix-x-1024.png`}
           look="dark"
           originalColors
           loop={false}

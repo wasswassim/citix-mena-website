@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { dictionaries, dir, isLocale, locales } from "@/lib/i18n";
 import "../globals.css";
+import { BASE_PATH } from "@/lib/base-path";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -28,8 +29,8 @@ export default async function RootLayout({ children, params }: { children: React
     <html lang={lang} dir={dir(lang)} suppressHydrationWarning>
       <head>
         {/* Gilroy: the body (Light) and heading (ExtraBold) weights load first; the other four on demand */}
-        <link rel="preload" href="/fonts/gilroy/gilroy-300.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/gilroy/gilroy-800.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href={`${BASE_PATH}/fonts/gilroy/gilroy-300.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href={`${BASE_PATH}/fonts/gilroy/gilroy-800.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>{children}</body>
     </html>

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import SquareUnits from "@/components/SquareUnits";
+import { BASE_PATH } from "@/lib/base-path";
 
 /**
  * Projects tunnel (Wassim, 17 Nov 2026): the idea of the bluesqx "experience" section (cards floating towards you
@@ -23,7 +24,7 @@ import SquareUnits from "@/components/SquareUnits";
 type Card = { place: string; title: string; text: string; alt: string };
 type Props = { eyebrow: string; title: string; sub: string; hint: string; cards: Card[] };
 
-const M = "/media/projects/";
+const M = `${BASE_PATH}/media/projects/`;
 // Must follow projects.cards in lib/i18n.ts (EN and AR, same order). A missing image falls back to the first.
 const IMAGES = [
   "sharjah-skyline.webp",

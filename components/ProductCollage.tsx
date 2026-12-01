@@ -6,7 +6,9 @@ import { flushSync } from "react-dom";
 import Arrow from "@/components/Arrow";
 import QuoteForm from "@/components/QuoteForm";
 import SquareUnits from "@/components/SquareUnits";
-import { type Dictionary, type Product, type ProductId, productIds } from "@/lib/i18n";
+import type { Dictionary, Product } from "@/lib/i18n";
+import { productIds, type ProductId } from "@/lib/products";
+import { BASE_PATH } from "@/lib/base-path";
 
 /**
  * All products page (Wassim, 25 Nov 2026: "an interactive card collage"), after the products slide of the company's
@@ -21,8 +23,8 @@ import { type Dictionary, type Product, type ProductId, productIds } from "@/lib
  * growing, no film, no transition. Phones: a two-column collage, big screens across.
  */
 type Media = { src: string; position?: string; film?: string; frame?: CSSProperties }; // frame: the film in its card
-const P = "/media/collage/";
-const F = "/media/products/";
+const P = `${BASE_PATH}/media/collage/`;
+const F = `${BASE_PATH}/media/products/`;
 // Baloo's film fills the card's height (6:5, so 120cqh wide) with the screen 34.5% across: put that at the card's middle
 const SCREEN: CSSProperties = { objectPosition: "calc(50cqw - 41.4cqh) 50%", scale: 1.3, transformOrigin: "50% 56%" };
 const MEDIA: Record<ProductId, Media> = {

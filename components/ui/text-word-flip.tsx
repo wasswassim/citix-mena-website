@@ -116,5 +116,3 @@ export function TextWordFlip({ words, duration = 2200, letterDelay = 0.05, wordD
     </span>
   );
 }
-
-export default TextWordFlip;

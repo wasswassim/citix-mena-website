@@ -17,6 +17,7 @@ import { TextWordFlip } from "@/components/ui/text-word-flip";
 import { dictionaries, isLocale } from "@/lib/i18n";
 import { LOADER_SCRIPT } from "@/lib/loader";
 import { productHref } from "@/lib/routes";
+import { BASE_PATH } from "@/lib/base-path";
 
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -25,7 +26,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const soon = `/${lang}/coming-soon`;
   const owners = t.landowners;
   const ownerPicture = (file: string, alt: keyof typeof owners.alts) => ({
-    src: `/media/landowners/${file}.webp`,
+    src: `${BASE_PATH}/media/landowners/${file}.webp`,
     alt: owners.alts[alt],
   });
 

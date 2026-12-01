@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductCollage from "@/components/ProductCollage";
 import SiteShell from "@/components/SiteShell";
-import { dictionaries, isLocale, productIds, type ProductId } from "@/lib/i18n";
+import { dictionaries, isLocale } from "@/lib/i18n";
+import { productIds, type ProductId } from "@/lib/products";
 import { productHref } from "@/lib/routes";
 
 type Props = { params: Promise<{ lang: string }> };

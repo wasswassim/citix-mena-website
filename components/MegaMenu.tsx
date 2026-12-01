@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import Arrow from "@/components/Arrow";
 import type { MegaKey, MegaMenuData } from "@/lib/i18n";
+import { BASE_PATH } from "@/lib/base-path";
 
 /**
  * Mega menu panels (Wassim, 21 Nov 2026), modelled on the bluesqx.com drop-down (structure and motion studied, code
@@ -14,33 +15,33 @@ import type { MegaKey, MegaMenuData } from "@/lib/i18n";
  */
 
 const FEATURE: Record<MegaKey, string> = {
-  solutions: "/media/menu/solutions.webp",
-  smartboards: "/media/menu/smartboards.webp",
-  projects: "/media/menu/projects.webp",
-  about: "/media/menu/about.webp",
-  news: "/media/menu/news.webp",
+  solutions: `${BASE_PATH}/media/menu/solutions.webp`,
+  smartboards: `${BASE_PATH}/media/menu/smartboards.webp`,
+  projects: `${BASE_PATH}/media/menu/projects.webp`,
+  about: `${BASE_PATH}/media/menu/about.webp`,
+  news: `${BASE_PATH}/media/menu/news.webp`,
 };
 
 /* Arabic versions with the subject on the left, clear of the title */
 const FEATURE_RTL: Partial<Record<MegaKey, string>> = {
-  solutions: "/media/menu/solutions-rtl.webp",
-  smartboards: "/media/menu/smartboards-rtl.webp",
-  news: "/media/menu/news-rtl.webp",
+  solutions: `${BASE_PATH}/media/menu/solutions-rtl.webp`,
+  smartboards: `${BASE_PATH}/media/menu/smartboards-rtl.webp`,
+  news: `${BASE_PATH}/media/menu/news-rtl.webp`,
 };
 
 const THUMB: Record<string, string> = {
-  tom: "/media/products/tom-poster-600.webp",
-  jerry: "/media/products/jerry-poster-600.webp",
-  jumbo: "/media/products/jumbo-poster-800.webp",
-  baloo: "/media/products/baloo-poster-600.webp",
-  "p-sharjah": "/media/projects/sharjah-skyline.webp",
-  "p-majaz": "/media/projects/majaz-heera.webp",
-  "p-mamsha": "/media/projects/al-mamsha.webp",
-  "p-06mall": "/media/projects/06-mall.webp",
-  "p-chamber": "/media/projects/chamber.webp",
-  "p-jumbo": "/media/projects/jumbo.webp",
-  "p-baloo": "/media/projects/baloo.webp",
-  "p-tom": "/media/projects/tom.webp",
+  tom: `${BASE_PATH}/media/products/tom-poster-600.webp`,
+  jerry: `${BASE_PATH}/media/products/jerry-poster-600.webp`,
+  jumbo: `${BASE_PATH}/media/products/jumbo-poster-800.webp`,
+  baloo: `${BASE_PATH}/media/products/baloo-poster-600.webp`,
+  "p-sharjah": `${BASE_PATH}/media/projects/sharjah-skyline.webp`,
+  "p-majaz": `${BASE_PATH}/media/projects/majaz-heera.webp`,
+  "p-mamsha": `${BASE_PATH}/media/projects/al-mamsha.webp`,
+  "p-06mall": `${BASE_PATH}/media/projects/06-mall.webp`,
+  "p-chamber": `${BASE_PATH}/media/projects/chamber.webp`,
+  "p-jumbo": `${BASE_PATH}/media/projects/jumbo.webp`,
+  "p-baloo": `${BASE_PATH}/media/projects/baloo.webp`,
+  "p-tom": `${BASE_PATH}/media/projects/tom.webp`,
 };
 
 // 24 × 24 line icons drawn for this site (stroke = currentColor)

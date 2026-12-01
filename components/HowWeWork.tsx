@@ -164,13 +164,25 @@ export default function HowWeWork({
     const queue = () => {
       if (!raf) raf = requestAnimationFrame(run);
     };
+    // scroll work only while the section is within a screen of the window; once more on the way out, so it settles
+    let near = false;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        near = e.isIntersecting;
+        queue();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    io.observe(el);
+    const onScroll = () => near && queue();
     queue();
-    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", queue);
     mq.addEventListener("change", queue);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", queue);
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", queue);
       mq.removeEventListener("change", queue);
     };
