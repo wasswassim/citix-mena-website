@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { onFilm } from "@/lib/film-progress";
 
 /**
@@ -9,7 +9,9 @@ import { onFilm } from "@/lib/film-progress";
  * screen flashes once and the curtain slides up, the same exit as the homepage loader (components/SiteLoader.tsx).
  *
  * Same switch as the homepage: the pre-paint LOADER_SCRIPT (lib/loader.ts) sets <html data-loader="on"> unless reduced
- * motion; CSS hides it otherwise and slides it away on its own after 7 s if this never runs. Phones (no film): it fills
+ * motion; CSS hides it otherwise and slides it away on its own after 7 s if this never runs. Reached by a link inside
+ * the site (no page load, so no pre-paint script), it switches itself on before the first paint and plays the same
+ * way (Wassim, 1 Dec 2026). Phones (no film): it fills
  * with the page load instead. Click, tap or any key skips it. While it is up, wheel, touch and keys are held so the
  * story film under it does not start playing its steps.
  */
@@ -27,6 +29,7 @@ export default function TomLoader() {
   const doneRef = useRef(false);
   const fromRef = useRef(0); // where the CSS crawl had got to (app/globals.css) when the script took over
   const [late, setLate] = useState(false);
+  const inAppRef = useRef<boolean | null>(null); // reached by a link inside the site (decided once, strict mode safe)
 
   const finish = useCallback(() => {
     if (doneRef.current) return;
@@ -39,10 +42,19 @@ export default function TomLoader() {
     }, FLASH_MS + EXIT_MS);
   }, []);
 
-  useEffect(() => {
+  // a layout effect, so a loader switched on here covers the page before it is ever painted
+  useLayoutEffect(() => {
     const html = document.documentElement;
-    // reached by an in-app link, the pre-paint script never ran: the page's scroll animations still need the flag
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) html.dataset.motion = "ok";
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // the pre-paint script leaves "on" on a page load; a link inside the site finds the previous page's "off" or nothing
+    if (inAppRef.current === null) inAppRef.current = html.dataset.loader !== "on";
+    if (inAppRef.current && !still) {
+      // the pre-paint script never ran: switch the loader and the page's scroll animations on here
+      html.dataset.motion = "ok";
+      html.dataset.loader = "on";
+      setPhase("run");
+      return;
+    }
     const on = html.dataset.loader === "on";
     const root = rootRef.current;
     if (on && root) {

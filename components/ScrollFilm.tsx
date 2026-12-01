@@ -170,6 +170,7 @@ export default function ScrollFilm({
       // the first film on the page reports its first pass (every 8th frame) to the page loader (TomLoader.tsx)
       const first = Math.ceil(count / 8);
       let firstDone = 0;
+      if (priority) reportFilm(0, first); // a fresh count, not the last visit's (the page reached again by a link)
       const settled = (n: number) => {
         if (priority && n < first) reportFilm(++firstDone, first);
       };
