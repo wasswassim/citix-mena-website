@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { reportFilm } from "@/lib/film-progress";
 
 /**
  * A Blender film played by the scroll (Tom page, 26 Nov 2026), the way Apple's product pages scrub their films:
@@ -75,7 +76,13 @@ const PIX_CELL = 14; // px, one cell of the pixel veil
 const PIX_EDGE = 300; // px: how deep the section's top edge breaks into scattered pixels (each column its own start)
 const PIX_BLUR = 7; // px of blur on the film under the veil, cleared as it dissolves
 const PIX_TICK = 90; // ms between flickers
-const PIX_SPARK = ["#eef3ff", "#9db7e8", "#5d7fbf"]; // the line art's white and light blues
+// the line art's white and light blues, and black
+const PIX_SPARK = [
+  [0xee, 0xf3, 0xff],
+  [0x9d, 0xb7, 0xe8],
+  [0x5d, 0x7f, 0xbf],
+];
+const BLACK = [0, 0, 0];
 const EASE_MS = 70; // how fast the film catches up after a jump (a wheel notch, a flick)
 const EASE_FROM = 2; // frames: a scroll step smaller than this is drawn at once, so a touchpad never lags
 const PLAY_MS = 900; // one step of the film, from one text to the next, whatever the swipe
@@ -123,6 +130,12 @@ export default function ScrollFilm({
     const pctx = pix?.getContext("2d") ?? null;
     const tiny = pix ? document.createElement("canvas") : null; // the film shrunk to one pixel per cell
     const tctx = tiny?.getContext("2d", { willReadFrequently: true }) ?? null;
+    const cells = pix ? document.createElement("canvas") : null; // the veil at one pixel per cell, scaled up sharp
+    const cctx = cells?.getContext("2d") ?? null;
+    let sample = new Uint8ClampedArray(0); // the frame's colour under each cell
+    let sampleKey = "";
+    let veilImg: ImageData | null = null;
+    let flickT = 0;
     let cols = 0;
     let rows = 0;
     let order = new Float32Array(0); // each cell's turn to dissolve
@@ -154,23 +167,37 @@ export default function ScrollFilm({
       const order: number[] = [];
       for (const step of [8, 4, 2, 1]) for (let f = 0; f < count; f += step) if (!order.includes(f)) order.push(f);
       let next = 0;
+      // the first film on the page reports its first pass (every 8th frame) to the page loader (TomLoader.tsx)
+      const first = Math.ceil(count / 8);
+      let firstDone = 0;
+      const settled = (n: number) => {
+        if (priority && n < first) reportFilm(++firstDone, first);
+      };
       const pump = () => {
         if (dead || next >= order.length) return;
-        const f = order[next++];
+        const n = next++;
+        const f = order[n];
         const img = new Image();
         pending.add(img);
         img.decoding = "async";
-        img.onload = () => {
-          pending.delete(img);
-          frames[f] = img;
-          if (drawn < 0 || Math.abs(f - want) < Math.abs(drawn - want)) schedule();
-          pump();
-        };
-        img.onerror = () => {
-          pending.delete(img);
-          pump();
-        };
         img.src = frameUrl(base, f);
+        // decoded before it is kept, so drawing it while scrubbing never decodes on the main thread
+        img.decode().then(
+          () => {
+            if (dead) return;
+            pending.delete(img);
+            frames[f] = img;
+            settled(n);
+            if (drawn < 0 || Math.abs(f - want) < Math.abs(drawn - want)) schedule();
+            pump();
+          },
+          () => {
+            if (dead) return;
+            pending.delete(img);
+            settled(n);
+            pump();
+          },
+        );
       };
       for (let k = 0; k < 4; k++) pump();
     };
@@ -200,7 +227,7 @@ export default function ScrollFilm({
     // The film follows the scroll directly while it moves in small steps (a touchpad, which already glides), and eases
     // only across a jump (a mouse-wheel notch, a hard flick), so those no longer skip frames. No blending of frames: two
     // camera positions laid over each other read as a ghost.
-    const veil = (rect: DOMRect, p: number, box: { w: number; h: number }, dpr: number) => {
+    const veil = (rect: DOMRect, p: number, box: ReturnType<typeof fit>, dpr: number) => {
       const k = clamp01(p / pixels); // 0: all cells on, 1: dissolved
       const tick = Math.floor(performance.now() / PIX_TICK);
       const busy = k < 1 && rect.bottom > 0 && rect.top < window.innerHeight;
@@ -213,7 +240,7 @@ export default function ScrollFilm({
         return;
       }
       const key = `${tick}|${k.toFixed(3)}|${drawn}|${Math.round(rect.top)}|${box.w}x${box.h}`;
-      if (key === veilKey) return void schedule(); // flickering: come back next frame
+      if (key === veilKey) return void flicker();
       veilKey = key;
       const c = Math.ceil(box.w / PIX_CELL);
       const r = Math.ceil(box.h / PIX_CELL);
@@ -231,18 +258,32 @@ export default function ScrollFilm({
           return PIX_CELL + (PIX_EDGE * 0.62 - PIX_CELL) * near * spike;
         });
         ramp = new Float32Array(c).map(() => 40 + 110 * Math.random());
-        tiny!.width = c;
-        tiny!.height = r;
+        tiny!.width = cells!.width = c;
+        tiny!.height = cells!.height = r;
+        veilImg = cctx!.createImageData(c, r);
+        sample = new Uint8ClampedArray(c * r * 4);
+        sampleKey = "";
       }
       if (pix!.width !== Math.round(box.w * dpr) || pix!.height !== Math.round(box.h * dpr)) {
         pix!.width = Math.round(box.w * dpr);
         pix!.height = Math.round(box.h * dpr);
       }
-      tctx!.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, c, r);
-      const px = tctx!.getImageData(0, 0, c, r).data;
-      const g = pctx!;
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, box.w, box.h);
+      const sk = `${drawn}|${box.x.toFixed(1)}|${box.y.toFixed(1)}|${box.s.toFixed(4)}`;
+      if (sk !== sampleKey && drawn >= 0 && frames[drawn]) {
+        sampleKey = sk;
+        tctx!.fillStyle = "#000";
+        tctx!.fillRect(0, 0, c, r);
+        const q = box.s / PIX_CELL;
+        tctx!.drawImage(frames[drawn]!, box.x / PIX_CELL, box.y / PIX_CELL, FW * q, FH * q);
+        sample = tctx!.getImageData(0, 0, c, r).data;
+      }
+      const out = veilImg!.data;
+      const put = (i: number, rgb: ArrayLike<number>, at = 0) => {
+        out[i * 4] = rgb[at];
+        out[i * 4 + 1] = rgb[at + 1];
+        out[i * 4 + 2] = rgb[at + 2];
+        out[i * 4 + 3] = 255;
+      };
       // the top edge, while the section is still scrolling in: rows nearer the top are more often left black
       const edgeOn = rect.top > -PIX_EDGE;
       for (let y = 0; y < r; y++) {
@@ -253,20 +294,35 @@ export default function ScrollFilm({
           // this column's edge, breathing a little with the flicker
           const from = start[x] + PIX_CELL * Math.sin(tick * 0.55 + x * 1.7);
           const ragged = edgeOn ? clamp01((fromTop - from) / ramp[x]) : 1;
-          if (order[i] < k) continue; // dissolved
+          if (order[i] < k) {
+            out[i * 4 + 3] = 0; // dissolved
+            continue;
+          }
           const flick = (Math.imul(i, 2654435761) ^ Math.imul(tick, 40503)) >>> 0;
           if (ragged < 1 && edge[i] > ragged * ragged) {
             // still the black of the section above, now and then a lone pixel ahead of the edge
-            g.fillStyle = flick % 7 === 0 && edge[i] - ragged * ragged < 0.25 ? PIX_SPARK[flick % 3] : "#000";
-            g.fillRect(x * PIX_CELL, top, PIX_CELL, PIX_CELL);
+            put(i, flick % 7 === 0 && edge[i] - ragged * ragged < 0.25 ? PIX_SPARK[flick % 3] : BLACK);
             continue;
           }
-          if (flick % 61 === 0) g.fillStyle = PIX_SPARK[flick % 3];
-          else g.fillStyle = `rgb(${px[i * 4]},${px[i * 4 + 1]},${px[i * 4 + 2]})`;
-          g.fillRect(x * PIX_CELL, top, PIX_CELL, PIX_CELL);
+          if (flick % 61 === 0) put(i, PIX_SPARK[flick % 3]);
+          else put(i, sample, i * 4);
         }
       }
-      schedule(); // keep flickering while the veil is up
+      cctx!.putImageData(veilImg!, 0, 0);
+      const g = pctx!;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, box.w, box.h);
+      g.imageSmoothingEnabled = false;
+      g.drawImage(cells!, 0, 0, c * PIX_CELL, r * PIX_CELL);
+      flicker(); // keep flickering while the veil is up
+    };
+    // the veil only changes once per flicker tick, so it comes back on a timer rather than on every frame
+    const flicker = () => {
+      if (flickT || dead) return;
+      flickT = window.setTimeout(() => {
+        flickT = 0;
+        schedule();
+      }, PIX_TICK - (performance.now() % PIX_TICK) + 1);
     };
 
     let shown = -1; // the progress on screen
@@ -529,7 +585,7 @@ export default function ScrollFilm({
           return;
         }
       }
-      schedule();
+      if (near) schedule(); // far off screen the film has nothing to draw
       if (steps.length && !held && !glide) arm();
     };
     const onResize = () => {
@@ -537,9 +593,12 @@ export default function ScrollFilm({
       if (steps.length) arm();
     };
 
+    let near = false;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting && mq.matches) load();
+        near = e.isIntersecting;
+        if (near && mq.matches) load();
+        schedule(); // once more on the way out too, so the beats settle where the scroll left them
       },
       { rootMargin: "150% 0px" },
     );
@@ -561,24 +620,27 @@ export default function ScrollFilm({
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
-    window.addEventListener("wheel", onWheel, { passive: false });
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", press, { passive: true });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: false });
-    window.addEventListener("pointerup", release);
-    window.addEventListener("pointercancel", release);
-    window.addEventListener("touchend", onTouchEnd);
-    window.addEventListener("touchcancel", onTouchEnd);
+    // a film without steps takes no input: no blocking wheel or touch listener, so the page scrolls on the compositor
+    if (steps.length) {
+      window.addEventListener("wheel", onWheel, { passive: false });
+      window.addEventListener("keydown", onKey);
+      window.addEventListener("pointerdown", press, { passive: true });
+      window.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: false });
+      window.addEventListener("pointerup", release);
+      window.addEventListener("pointercancel", release);
+      window.addEventListener("touchend", onTouchEnd);
+      window.addEventListener("touchcancel", onTouchEnd);
+    }
     mq.addEventListener("change", onMq);
     schedule();
     return () => {
       dead = true;
       window.clearTimeout(idle);
+      window.clearTimeout(flickT);
       stopGlide();
       ctrl.abort();
       pending.forEach((img) => {
-        img.onload = img.onerror = null;
         img.src = "";
       });
       io.disconnect();
@@ -596,7 +658,7 @@ export default function ScrollFilm({
       mq.removeEventListener("change", onMq);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [base, count, poster, beats, rtl, motion, snapKey, cue, pixels]);
+  }, [base, count, poster, beats, rtl, motion, snapKey, cue, pixels, priority]);
 
   return (
     <section ref={sectionRef} id={id} className="film" style={{ "--screens": screens } as CSSProperties}>

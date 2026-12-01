@@ -1,3 +1,5 @@
+import type { ProductId } from "@/lib/products";
+
 export const locales = ["en", "ar"] as const;
 export type Locale = (typeof locales)[number];
 
@@ -16,20 +18,6 @@ export type MegaMenuData = {
   columns: { title: string; items: { id: string; label: string; text: string }[] }[];
 };
 
-// All products page (25 Nov 2026, components/ProductCollage.tsx). Ids are also the page's anchors (/en/products#tom).
-export const productIds = [
-  "jumbo",
-  "baloo",
-  "tom",
-  "simba",
-  "jerry",
-  "pillar",
-  "shark",
-  "xone",
-  "smartbox",
-  "citixos",
-] as const;
-export type ProductId = (typeof productIds)[number];
 export type Product = {
   name: string;
   tag: string;
@@ -465,23 +453,23 @@ export const dictionaries: Record<Locale, Dictionary> = {
           {
             eyebrow: "AI camera",
             title: "A camera that reads the street.",
-            text: "Built into Tom’s cap, an AI camera works with the board’s sensors to read what happens in front of the screen, live.",
+            text: "Every smart decision starts with knowing who is there. Built into Tom’s cap, an AI camera works with the board’s sensors to read what happens in front of the screen, live, so the board knows its audience before it chooses what to show.",
           },
           {
             eyebrow: "AI analytics",
             title: "Interest you can measure.",
-            text: "Citix AI turns what the camera sees into campaign data. Content adapts to audience behaviour in real time, and every campaign is measured.",
+            text: "Citix AI turns what the camera sees into campaign data, so you stop guessing what works. Content adapts to audience behaviour in real time, and every campaign comes back with proof of the attention it earned.",
             list: ["The interest each ad draws", "Interactions in front of the screen", "Content that adapts to the audience"],
           },
           {
             eyebrow: "Smart widgets",
-            title: "When it’s hot, the widget speaks first.",
-            text: "An extreme-heat warning lights up the top of the screen. Useful, live information catches the eye like a phone notification.",
+            title: "The widget sparks the need.",
+            text: "The top of the screen shows live, useful information that catches the eye like a phone notification, and makes people feel something: a need, a question, an urge. Here, an extreme-heat warning makes everyone passing think of something cold.",
           },
           {
             eyebrow: "Relevant ads",
-            title: "Then the ad answers.",
-            text: "Right below, the ad offers the fix: a cold drink. Widgets and ads sync in real time with the weather, the time of day and events, so your message fits the moment.",
+            title: "The ad answers it.",
+            text: "Right below, your ad answers that need at the very moment it is felt: here, a cold drink. Widgets and ads sync in real time with the weather, the time of day and events, so your brand arrives as the solution, not as an interruption.",
           },
         ],
       },
@@ -1324,23 +1312,23 @@ export const dictionaries: Record<Locale, Dictionary> = {
           {
             eyebrow: "كاميرا الذكاء الاصطناعي",
             title: "كاميرا تقرأ الشارع.",
-            text: "كاميرا ذكاء اصطناعي مدمجة في أعلى Tom، تعمل مع مستشعرات اللوحة لقراءة ما يحدث أمام الشاشة لحظة بلحظة.",
+            text: "كل قرار ذكي يبدأ بمعرفة من يقف أمامك. كاميرا ذكاء اصطناعي مدمجة في أعلى Tom، تعمل مع مستشعرات اللوحة لقراءة ما يحدث أمام الشاشة لحظة بلحظة، فتعرف اللوحة جمهورها قبل أن تختار ما تعرضه.",
           },
           {
             eyebrow: "تحليلات الذكاء الاصطناعي",
             title: "اهتمام يمكنك قياسه.",
-            text: "يحوّل ذكاء Citix الاصطناعي ما تراه الكاميرا إلى بيانات للحملة. يتكيّف المحتوى مع سلوك الجمهور مباشرة، وتُقاس كل حملة.",
+            text: "يحوّل ذكاء Citix الاصطناعي ما تراه الكاميرا إلى بيانات للحملة، فلا تعود تخمّن ما ينجح. يتكيّف المحتوى مع سلوك الجمهور مباشرة، وتعود كل حملة بدليل على الانتباه الذي حققته.",
             list: ["الاهتمام الذي يجذبه كل إعلان", "التفاعلات أمام الشاشة", "محتوى يتكيّف مع الجمهور"],
           },
           {
             eyebrow: "الأدوات الذكية",
-            title: "حين يشتد الحر، تتكلم الأداة أولًا.",
-            text: "تحذير من الحر الشديد يضيء أعلى الشاشة. المعلومة المفيدة والمباشرة تلفت النظر مثل إشعار الهاتف.",
+            title: "الأداة تُشعل الحاجة.",
+            text: "يعرض أعلى الشاشة معلومات مفيدة ومباشرة تلفت النظر مثل إشعار الهاتف، وتثير لدى المارة شعورًا: حاجة أو سؤالًا أو رغبة. هنا، يجعل تحذير الحر الشديد كل من يمر يفكّر في شيء بارد.",
           },
           {
             eyebrow: "إعلانات ملائمة",
-            title: "ثم يجيب الإعلان.",
-            text: "وأسفلها مباشرة يقدّم الإعلان الحل: مشروب بارد. تتزامن الأدوات والإعلانات مباشرة مع الطقس ووقت اليوم والمناسبات، فتناسب رسالتك اللحظة.",
+            title: "والإعلان يلبّيها.",
+            text: "وأسفلها مباشرة يلبّي إعلانك تلك الحاجة في اللحظة التي يشعر بها الناس: هنا، مشروب بارد. تتزامن الأدوات والإعلانات مباشرة مع الطقس ووقت اليوم والمناسبات، فتصل علامتك التجارية كحلّ، لا كمقاطعة.",
           },
         ],
       },

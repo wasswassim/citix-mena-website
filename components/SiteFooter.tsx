@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BASE_PATH } from "@/lib/base-path";
 
 /**
  * Large footer (Wassim, 18 Nov 2026): the wordmark and tagline, every page of the site in four groups (all "coming
@@ -24,7 +25,7 @@ export default function SiteFooter({ lang, siteName, tagline, groups, rights, to
         <div className="footer-brand">
           <Link href={`/${lang}`} className="footer-logo" aria-label={siteName}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/media/brand/citix-logo-white.png" alt="" width={934} height={280} loading="lazy" />
+            <img src={`${BASE_PATH}/media/brand/citix-logo-white.png`} alt="" width={934} height={280} loading="lazy" />
           </Link>
           <p className="footer-tagline">{tagline}</p>
         </div>
@@ -59,7 +60,7 @@ export default function SiteFooter({ lang, siteName, tagline, groups, rights, to
         </div>
         <div className="footer-x" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/brand/citix-x-1024.png" alt="" width={1152} height={1144} loading="lazy" />
+          <img src={`${BASE_PATH}/media/brand/citix-x-1024.png`} alt="" width={1152} height={1144} loading="lazy" />
         </div>
       </div>
     </footer>

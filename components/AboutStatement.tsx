@@ -99,10 +99,22 @@ export default function AboutStatement({
       if (!raf) raf = requestAnimationFrame(tick);
     };
 
-    window.addEventListener("scroll", wake, { passive: true });
+    // scroll work only while the section is within a screen of the window; once more on the way out, so it settles
+    let near = false;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        near = e.isIntersecting;
+        wake();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    io.observe(section);
+    const onScroll = () => near && wake();
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", wake);
     return () => {
-      window.removeEventListener("scroll", wake);
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", wake);
       if (raf) cancelAnimationFrame(raf);
     };

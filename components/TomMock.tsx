@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 
 /**
  * A Tom mockup from the sales deck (Wassim, 29 Nov 2026): the deck's screen video (288 x 864) under the deck's own
@@ -13,12 +14,13 @@ import { useEffect, useRef, useState } from "react";
  */
 type Props = { video?: string; picture?: string; alt: string; active?: boolean };
 
-const BASE = "/media/tom/mock/";
+const BASE = `${BASE_PATH}/media/tom/mock/`;
 
 export default function TomMock({ video, picture, alt, active = true }: Props) {
   const boxRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [seen, setSeen] = useState(false);
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
     const el = boxRef.current;
@@ -27,7 +29,21 @@ export default function TomMock({ video, picture, alt, active = true }: Props) {
       threshold: 0.2,
     });
     io.observe(el);
-    return () => io.disconnect();
+    // a video's poster is fetched at once even with preload="none", so it is set only a screen ahead
+    const ahead = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          ahead.disconnect();
+        }
+      },
+      { rootMargin: "100% 100%" },
+    );
+    ahead.observe(el);
+    return () => {
+      io.disconnect();
+      ahead.disconnect();
+    };
   }, [video]);
 
   const play = seen && active;
@@ -64,7 +80,7 @@ export default function TomMock({ video, picture, alt, active = true }: Props) {
         loop
         playsInline
         preload="none"
-        poster={`${BASE}${video}.webp`}
+        poster={near ? `${BASE}${video}.webp` : undefined}
         aria-label={alt}
       >
         <source src={`${BASE}${video}.webm`} type="video/webm" />

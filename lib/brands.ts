@@ -1,3 +1,4 @@
+import { BASE_PATH } from "@/lib/base-path";
 /**
  * "Trusted by" marquee: exactly the 35 brands listed on citixmena.com (CLAUDE.md), with their official logos.
  * Source: the official citixmena.com logo grid `Logos.svg` (1046 × 447, 7 × 5, same order as below), downloaded
@@ -5,7 +6,7 @@
  * Each logo is shown through a CSS window onto that file: `box` = [x, y, width, height] of the logo in SVG units,
  * measured from the file. Nothing is traced or redrawn. Do NOT add Porsche, Ferrari or Mercedes.
  */
-export const LOGO_SPRITE = { src: "/media/brand/trusted-logos.svg", width: 1046, height: 447 } as const;
+const LOGO_SPRITE = { src: `${BASE_PATH}/media/brand/trusted-logos.svg`, width: 1046, height: 447 } as const;
 
 export const trustedBrands: { name: string; box: [number, number, number, number] }[] = [
   { name: "Sony", box: [8.5, 16, 81.5, 15] },

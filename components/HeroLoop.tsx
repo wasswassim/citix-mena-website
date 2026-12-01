@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 
 /**
  * Hero "Tom" (26 Nov 2026): the New Tom in a desert oasis, an old quarter at night and a city street, one steady camera
@@ -8,12 +9,12 @@ import { useEffect, useRef, useState } from "react";
  * - The poster is a plain <img> rendered on the server (the LCP element); the video fades in over it once playing.
  * - Desktop/landscape gets the 16:9 loop, portrait screens a 9:16 crop centred on Tom.
  * - prefers-reduced-motion: no video at all, the poster stays.
- * - Paused while off-screen or while the tab is hidden.
+ * - Paused while off-screen or while the tab is hidden; not requested before the page has loaded.
  */
 const PORTRAIT = "(max-aspect-ratio: 4/5)";
 const SRC = {
-  wide: { mp4: "/media/hero/hero_tom_16x9.mp4", webm: "/media/hero/hero_tom_16x9.webm" },
-  tall: { mp4: "/media/hero/hero_tom_9x16.mp4", webm: "/media/hero/hero_tom_9x16.webm" },
+  wide: { mp4: `${BASE_PATH}/media/hero/hero_tom_16x9.mp4`, webm: `${BASE_PATH}/media/hero/hero_tom_16x9.webm` },
+  tall: { mp4: `${BASE_PATH}/media/hero/hero_tom_9x16.mp4`, webm: `${BASE_PATH}/media/hero/hero_tom_9x16.webm` },
 };
 
 export default function HeroLoop({ alt }: { alt: string }) {
@@ -26,10 +27,13 @@ export default function HeroLoop({ alt }: { alt: string }) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const portrait = window.matchMedia(PORTRAIT);
     const pick = () => setVariant(reduce.matches ? null : portrait.matches ? "tall" : "wide");
-    pick();
+    // the video waits for the page's load event, so the poster (the LCP image), fonts and scripts come first
+    if (document.readyState === "complete") pick();
+    else window.addEventListener("load", pick, { once: true });
     reduce.addEventListener("change", pick);
     portrait.addEventListener("change", pick);
     return () => {
+      window.removeEventListener("load", pick);
       reduce.removeEventListener("change", pick);
       portrait.removeEventListener("change", pick);
     };
@@ -40,7 +44,6 @@ export default function HeroLoop({ alt }: { alt: string }) {
     const v = ref.current;
     if (!v || !variant) return;
     setPlaying(false);
-    v.load();
     let onScreen = true;
     const sync = () => {
       if (onScreen && !document.hidden) v.play().catch(() => {});
@@ -62,8 +65,8 @@ export default function HeroLoop({ alt }: { alt: string }) {
   return (
     <div className="hero-media">
       <picture>
-        <source media={PORTRAIT} srcSet="/media/hero/hero_tom_9x16_poster.webp" />
-        <img src="/media/hero/hero_tom_16x9_poster.webp" alt={alt} width={1280} height={720} fetchPriority="high" />
+        <source media={PORTRAIT} srcSet={`${BASE_PATH}/media/hero/hero_tom_9x16_poster.webp`} />
+        <img src={`${BASE_PATH}/media/hero/hero_tom_16x9_poster.webp`} alt={alt} width={1280} height={720} fetchPriority="high" />
       </picture>
       {variant && (
         <video

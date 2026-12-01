@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
 
 /**
  * Where Tom runs (Wassim, 29 Nov 2026): a live map in the look of the sales deck's network maps (slides 23-25: dark
@@ -141,7 +140,11 @@ export default function TomNetworkMap({
     let cancelled = false;
     let map: MapLibreMap | null = null;
     (async () => {
-      const maplibregl = (await import("maplibre-gl")).default;
+      const [{ default: maplibregl }] = await Promise.all([
+        import("maplibre-gl"),
+        // @ts-expect-error a plain stylesheet has no types; webpack loads it as a CSS chunk
+        import("maplibre-gl/dist/maplibre-gl.css"), // its stylesheet arrives with it, never render-blocking
+      ]);
       if (cancelled || !boxRef.current) return;
       const reduce = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
@@ -165,6 +168,10 @@ export default function TomNetworkMap({
       );
       mapRef.current = map;
 
+      // the free dark style names a sprite icon it does not ship ("circle-11"): an empty one keeps the console quiet
+      map.on("styleimagemissing", (e) => {
+        if (map && !map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) });
+      });
       map.on("load", () => {
         if (!map) return;
         // the deck's look: major roads in a muted olive over the dark streets

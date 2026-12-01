@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Arrow from "@/components/Arrow";
 import MegaMenu, { itemHref } from "@/components/MegaMenu";
 import type { Locale, MegaKey, MegaMenuData } from "@/lib/i18n";
+import { BASE_PATH } from "@/lib/base-path";
 
 /**
  * Fixed, transparent header over the hero (runbook v5 P5, bluesqx layout rebuilt in our stack).
@@ -28,6 +29,7 @@ type Props = {
 export default function SiteHeader(p: Props) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   // Mega menu: which panel is open (desktop), with a short grace period on leave so the pointer can cross the gap
   // between a button and its panel, and a short hover intent so sweeping across the nav does not flash panels.
@@ -122,10 +124,15 @@ export default function SiteHeader(p: Props) {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // focus inside the menu would fall to <body> once it is hidden: back to the button that opened it
+      if (document.getElementById(menuId)?.contains(document.activeElement)) menuBtnRef.current?.focus();
+      setOpen(false);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, menuId]);
 
   return (
     <div
@@ -144,12 +151,12 @@ export default function SiteHeader(p: Props) {
         {/* Official CITIX › MENA logo from citixmena.com (media/brand/_download_2026-11-15/SOURCE.md).
             Brand rules: never stretched (height set, width follows), never bottom-right, clear space = the X. */}
         <Link href={`/${p.lang}`} className="site-name">
-          <img className="logo-light" src="/media/brand/citix-logo-white.png" alt={p.siteName} width={934} height={280} />
+          <img className="logo-light" src={`${BASE_PATH}/media/brand/citix-logo-white.png`} alt={p.siteName} width={934} height={280} />
           {/* Brand book "black / red" version for light sections: made from the official file by turning only its
               white pixels black (red X and chevron untouched). */}
           <img
             className="logo-dark"
-            src="/media/brand/citix-logo-black.png"
+            src={`${BASE_PATH}/media/brand/citix-logo-black.png`}
             alt=""
             aria-hidden="true"
             width={934}
@@ -203,6 +210,7 @@ export default function SiteHeader(p: Props) {
           </Link>
           <button
             type="button"
+            ref={menuBtnRef}
             className="menu-btn"
             aria-expanded={open}
             aria-controls={menuId}

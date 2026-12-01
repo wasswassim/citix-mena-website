@@ -13,12 +13,15 @@ import OsDashboard from "@/components/OsDashboard";
 import SiteShell from "@/components/SiteShell";
 import StaggerReveal from "@/components/StaggerReveal";
 import TomMock from "@/components/TomMock";
+import TomLoader from "@/components/TomLoader";
 import TomNetworkMap from "@/components/TomNetworkMap";
 import TrustedMarquee from "@/components/TrustedMarquee";
 import VideoDialog from "@/components/VideoDialog";
 import { CoverflowCarousel } from "@/components/ui/coverflow-carousel";
 import { dictionaries, isLocale, type TomWidgetId } from "@/lib/i18n";
-import { MOTION_SCRIPT } from "@/lib/loader";
+import { LOADER_SCRIPT } from "@/lib/loader";
+import "./tom.css";
+import { BASE_PATH } from "@/lib/base-path";
 
 /**
  * Tom product page (Wassim, 26 Nov 2026), modelled on the funnel of Apple's MacBook Pro page but selling what clients
@@ -127,13 +130,9 @@ export default async function TomPage({ params }: Props) {
   const STEP = 1 / t.film.steps.length;
   const left = rtl ? "end" : "start";
   const right = rtl ? "start" : "end";
-  // what each step points at (anchor keys written by the render): AI camera, analytics, widget, ad
-  const POINTS: [string[], string[], string[], string[]] = [
-    ["lens"],
-    ["lens", "ad"],
-    ["widget"],
-    ["ad"],
-  ];
+  // callout lines (anchor keys written by the render): only the AI camera step points at the lens (Wassim, 30 Nov
+  // 2026); the other steps show what they describe in full
+  const POINTS: (string[] | undefined)[] = [["lens"]];
   const opening: FilmBeat[] = [
     {
       from: -0.45 * STEP,
@@ -198,13 +197,14 @@ export default async function TomPage({ params }: Props) {
 
   return (
     <>
-      {/* scroll animation switch before paint (lib/loader.ts), as the homepage's loader does */}
-      <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
+      {/* loading screen and scroll animation switch before paint (lib/loader.ts), as on the homepage */}
+      <script dangerouslySetInnerHTML={{ __html: LOADER_SCRIPT }} />
+      <TomLoader />
       <SiteShell lang={lang} path="/products/tom" quoteHref="#contact">
         <main id="main" tabIndex={-1} className="tp">
           <ScrollFilm
             id="tom-film"
-            base="/media/tom/open/"
+            base={`${BASE_PATH}/media/tom/open/`}
             count={OPEN_COUNT}
             screens={6}
             poster={0}
@@ -240,11 +240,11 @@ export default async function TomPage({ params }: Props) {
                 title={t.actions.video}
                 close={t.actions.close}
                 alt={t.actions.videoAlt}
-                poster="/media/tom/teaser/tom-teaser-poster.webp"
+                poster={`${BASE_PATH}/media/tom/teaser/tom-teaser-poster.webp`}
                 ratio={9 / 16}
                 sources={[
-                  { src: "/media/tom/teaser/tom-teaser.mp4", type: "video/mp4" },
-                  { src: "/media/tom/teaser/tom-teaser.webm", type: "video/webm" },
+                  { src: `${BASE_PATH}/media/tom/teaser/tom-teaser.mp4`, type: "video/mp4" },
+                  { src: `${BASE_PATH}/media/tom/teaser/tom-teaser.webm`, type: "video/webm" },
                 ]}
               />
             </div>
@@ -269,7 +269,7 @@ export default async function TomPage({ params }: Props) {
             <CoverflowCarousel
               className="tp-coverflow"
               slides={WIDGETS.map(([id, file]) => ({
-                src: `/media/tom/widgets/${file}.webp`,
+                src: `${BASE_PATH}/media/tom/widgets/${file}.webp`,
                 alt: t.widgets.items[id].name,
                 title: t.widgets.items[id].name,
                 subtitle: t.widgets.items[id].text,
@@ -380,7 +380,7 @@ export default async function TomPage({ params }: Props) {
 
           <ScrollFilm
             id="tom-zoom"
-            base="/media/tom/zoom/"
+            base={`${BASE_PATH}/media/tom/zoom/`}
             count={96}
             screens={3}
             poster={0}

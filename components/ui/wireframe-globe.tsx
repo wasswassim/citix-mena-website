@@ -235,7 +235,7 @@ export function WireframeGlobe({ center, focus, highlight, active, markers, labe
     ro.observe(wrap);
     resize();
 
-    // load the map once the globe is within one screen of the viewport; animate only while it is on screen
+    // load the map once the globe is within one screen of the viewport (io); animate only while it is on screen (seen)
     let loading = false;
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -251,16 +251,19 @@ export function WireframeGlobe({ center, focus, highlight, active, markers, labe
             })
             .catch(() => canvas.classList.add("is-ready"));
         }
-        visible = near;
-        if (visible) kick();
-        else if (raf) {
-          cancelAnimationFrame(raf);
-          raf = 0;
-        }
       },
       { rootMargin: "100% 0px", threshold: [0, 0.01] },
     );
     io.observe(wrap);
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) kick();
+      else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    });
+    seen.observe(wrap);
 
     const onReduce = () => kick();
     reduce.addEventListener("change", onReduce);
@@ -270,6 +273,7 @@ export function WireframeGlobe({ center, focus, highlight, active, markers, labe
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      seen.disconnect();
       ro.disconnect();
       reduce.removeEventListener("change", onReduce);
       wrap.removeEventListener("wglobe:update", props);

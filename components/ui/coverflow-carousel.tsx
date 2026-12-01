@@ -13,14 +13,14 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
-export interface CoverflowSlide {
+interface CoverflowSlide {
   src: string;
   alt: string;
   title?: string;
   subtitle?: string;
 }
 
-export interface CoverflowCarouselProps {
+interface CoverflowCarouselProps {
   slides: CoverflowSlide[];
   /** Degrees the first neighbour tilts. */
   rotate?: number;
