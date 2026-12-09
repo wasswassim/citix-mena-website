@@ -157,13 +157,21 @@ export default function ScrollFilm({
     const load = () => {
       if (started) return;
       started = true;
-      fetch(`${base}anchors.json`, { signal: ctrl.signal })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((a) => {
-          anchors = a;
-          schedule();
-        })
-        .catch(() => {});
+      // GitHub Pages now and then answers a burst of requests with a 503: the anchors and each frame get two retries
+      const getAnchors = (tries: number) =>
+        fetch(`${base}anchors.json`, { signal: ctrl.signal })
+          .then((r) => {
+            if (!r.ok) throw new Error(String(r.status));
+            return r.json();
+          })
+          .then((a) => {
+            anchors = a;
+            schedule();
+          })
+          .catch(() => {
+            if (!dead && !ctrl.signal.aborted && tries < 2) window.setTimeout(() => getAnchors(tries + 1), 600 * (tries + 1));
+          });
+      getAnchors(0);
       const order: number[] = [];
       for (const step of [8, 4, 2, 1]) for (let f = 0; f < count; f += step) if (!order.includes(f)) order.push(f);
       let next = 0;
@@ -177,7 +185,9 @@ export default function ScrollFilm({
       const pump = () => {
         if (dead || next >= order.length) return;
         const n = next++;
-        const f = order[n];
+        fetchFrame(n, order[n], 0);
+      };
+      const fetchFrame = (n: number, f: number, tries: number) => {
         const img = new Image();
         pending.add(img);
         img.decoding = "async";
@@ -195,6 +205,7 @@ export default function ScrollFilm({
           () => {
             if (dead) return;
             pending.delete(img);
+            if (tries < 2) return void window.setTimeout(() => !dead && fetchFrame(n, f, tries + 1), 600 * (tries + 1));
             settled(n);
             pump();
           },
