@@ -23,7 +23,8 @@ import { REDUCED_MOTION } from "@/lib/motion";
  * contact section's Email button does (components/ContactCTA.tsx), with a call link beside Send. Reduced motion: no
  * growing, no film, no transition. Phones: a two-column collage, big screens across.
  */
-type Media = { src: string; position?: string; film?: string; frame?: CSSProperties }; // frame: the film in its card
+// frame: the film in its card; whole: the picture uncropped, its blurred copy filling the rest of the card
+type Media = { src: string; position?: string; film?: string; frame?: CSSProperties; whole?: boolean };
 const P = `${BASE_PATH}/media/collage/`;
 const F = `${BASE_PATH}/media/products/`;
 // Baloo's film fills the card's height (6:5, so 120cqh wide) with the screen 34.5% across: put that at the card's middle
@@ -31,11 +32,12 @@ const SCREEN: CSSProperties = { objectPosition: "calc(50cqw - 41.4cqh) 50%", sca
 const MEDIA: Record<ProductId, Media> = {
   jumbo: { src: `${P}jumbo.webp`, position: "60% 50%", film: `${F}jumbo` },
   baloo: { src: `${P}baloo.webp`, position: "50% 70%", film: `${F}baloo`, frame: SCREEN },
-  simba: { src: `${P}simba.webp`, position: "50% 20%", film: `${F}simba`, frame: { objectPosition: "50% 20%" } },
+  // Simba (Wassim, 9 Dec 2026): the whole screen shows, picture and film uncropped
+  simba: { src: `${P}simba.webp`, film: `${F}simba`, frame: { objectFit: "contain" }, whole: true },
   tom: { src: `${P}tom.webp`, film: `${F}tom-daynight` },
   jerry: { src: `${P}jerry.webp`, film: `${F}jerry` },
   pillar: { src: `${P}pillar.webp` },
-  shark: { src: `${P}shark.webp`, position: "50% 0%" },
+  shark: { src: `${P}shark.webp`, position: "62% 50%" }, // the red car render (brand book p. 96), cropped under its screen
   xone: { src: `${P}xone.webp`, position: "50% 30%" },
   smartbox: { src: `${P}smartbox.webp` },
   citixos: { src: `${P}citixos.webp` },
@@ -45,10 +47,10 @@ const MEDIA: Record<ProductId, Media> = {
 // desktop. They are written in reading order, which is also the phone order: the title first, then the big screens.
 type Cell = { id: ProductId | "title"; grow: number };
 const COLUMNS: { at: number; grow: number; cells: Cell[] }[] = [
-  { at: 3, grow: 2.1, cells: [{ id: "title", grow: 0.75 }, { id: "jumbo", grow: 1.3 }, { id: "shark", grow: 1.1 }] },
+  { at: 3, grow: 2.1, cells: [{ id: "title", grow: 0.75 }, { id: "jumbo", grow: 1.3 }, { id: "simba", grow: 1.1 }] },
   { at: 1, grow: 0.95, cells: [{ id: "tom", grow: 2.1 }, { id: "xone", grow: 1.1 }] },
   { at: 2, grow: 1.1, cells: [{ id: "baloo", grow: 1.7 }, { id: "smartbox", grow: 1 }] },
-  { at: 4, grow: 1, cells: [{ id: "simba", grow: 0.85 }, { id: "pillar", grow: 1.9 }] },
+  { at: 4, grow: 1, cells: [{ id: "shark", grow: 0.85 }, { id: "pillar", grow: 1.9 }] },
   { at: 5, grow: 0.95, cells: [{ id: "jerry", grow: 1.9 }, { id: "citixos", grow: 0.95 }] },
 ];
 
@@ -261,7 +263,10 @@ export default function ProductCollage(p: Props) {
         onPointerLeave={() => setHovered((h) => (h === id ? null : h))}
         onPointerMove={light}
       >
-        <div className="tile-media" style={{ viewTransitionName: morph === id ? "product" : undefined }}>
+        <div
+          className={m.whole ? "tile-media tile-whole" : "tile-media"}
+          style={{ viewTransitionName: morph === id ? "product" : undefined, ...(m.whole && { "--pic": `url("${m.src}")` }) } as CSSProperties}
+        >
           <img src={m.src} alt={item.alt} fetchPriority={id === "jumbo" ? "high" : undefined} decoding="async" style={{ objectPosition: m.position }} />
           {m.film && (
             <video

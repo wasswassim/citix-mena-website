@@ -993,12 +993,12 @@ textarea {
   min-height: 0;
 }
 
-/* the title is first in the page and for readers, and sits between Jumbo and Shark on screen */
+/* the title is first in the page and for readers, and sits between Jumbo and Simba on screen */
 .tile-title {
   order: 1;
 }
 
-.tile[data-id="shark"] {
+.tile[data-id="simba"] {
   order: 2;
 }
 
@@ -1073,6 +1073,20 @@ textarea {
 }
 
 /* the Smart Box drawing stands on black, uncropped */
+/* a card that shows its whole picture (Simba): uncropped, on a blurred, darkened copy of itself */
+.tile-whole::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pic) center / cover;
+  filter: blur(28px) brightness(0.5);
+  scale: 1.2;
+}
+
+.tile-whole > img {
+  object-fit: contain;
+}
+
 .tile[data-id="smartbox"] {
   background: var(--black);
 }
@@ -1518,7 +1532,7 @@ html:has(.detail[open]) {
     aspect-ratio: 16 / 9;
   }
 
-  .tile:is(.tile-title, [data-id="shark"]) {
+  .tile:is(.tile-title, [data-id="simba"]) {
     order: 0;
   }
 
