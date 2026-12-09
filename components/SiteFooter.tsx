@@ -5,8 +5,8 @@ import { BASE_PATH } from "@/lib/base-path";
  * Large footer (Wassim, 18 Nov 2026): the wordmark and tagline, every page of the site in four groups (all "coming
  * soon" until the homepage is approved), then the legal line, and the CITIX X from the loading screen
  * (media/brand/citix-x-1024.png on the same dark tile) in the bottom corner, as Wassim asked. Back to top (9 Dec 2026)
- * is a round button beside that X: the CITIX chevron pointing up, floating gently, flying up and back in on hover, the
- * ring filling with Pulse Red like the contact button (app/globals.css, .footer-up).
+ * sits beside that X: its label under the CITIX chevron pointing up, which floats gently and flies up and back in on
+ * hover (app/globals.css, .footer-up).
  */
 type Props = {
   lang: string;
@@ -60,11 +60,11 @@ export default function SiteFooter({ lang, siteName, tagline, groups, rights, to
           </div>
         </div>
         <div className="footer-end">
-          <a href="#main" className="footer-up" aria-label={top} title={top}>
-            <span className="footer-up-ring" aria-hidden="true" />
+          <a href="#main" className="footer-up">
             <svg className="footer-up-arrow" viewBox="0 0 12 10" aria-hidden="true">
               <path d="M1.5 7.5 6 3l4.5 4.5" />
             </svg>
+            {top}
           </a>
           <div className="footer-x" aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element */}

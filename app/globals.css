@@ -1,54 +1,5 @@
-/* Brand type: Gilroy (Wassim, 21 Nov 2026). The six weights the site uses, built as WOFF2 by scripts/build-fonts.py
-   into public/fonts/gilroy/ (git-ignored: Gilroy is a commercial font and the repo is public). Latin only; Arabic
-   text falls through to the Arabic fonts in --font. If the files are missing, the stack falls back to Century Gothic. */
-@font-face {
-  font-family: "Gilroy";
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url("/fonts/gilroy/gilroy-300.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0100-017F, U+2000-206F, U+20A0-20CF, U+2190-21FF, U+2122, U+2212;
-}
-@font-face {
-  font-family: "Gilroy";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/gilroy/gilroy-400.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0100-017F, U+2000-206F, U+20A0-20CF, U+2190-21FF, U+2122, U+2212;
-}
-@font-face {
-  font-family: "Gilroy";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/gilroy/gilroy-500.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0100-017F, U+2000-206F, U+20A0-20CF, U+2190-21FF, U+2122, U+2212;
-}
-@font-face {
-  font-family: "Gilroy";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/gilroy/gilroy-600.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0100-017F, U+2000-206F, U+20A0-20CF, U+2190-21FF, U+2122, U+2212;
-}
-@font-face {
-  font-family: "Gilroy";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/gilroy/gilroy-700.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0100-017F, U+2000-206F, U+20A0-20CF, U+2190-21FF, U+2122, U+2212;
-}
-@font-face {
-  font-family: "Gilroy";
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url("/fonts/gilroy/gilroy-800.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0100-017F, U+2000-206F, U+20A0-20CF, U+2190-21FF, U+2122, U+2212;
-}
+/* Brand type: Gilroy (Wassim, 21 Nov 2026). Its @font-face rules are in app/[lang]/layout.tsx, so their file paths
+   carry the GitHub Pages prefix (lib/base-path.ts); Arabic text falls through to the Arabic fonts in --font. */
 
 :root {
   --black: #000000;
@@ -4236,16 +4187,14 @@ html[data-motion="ok"] .lw:not([data-shown]) .lw-fade {
   gap: clamp(16px, 2vw, 28px);
 }
 
-/* back to top (9 Dec 2026): the round button of the contact section, its chevron pointing up */
+/* back to top (9 Dec 2026): the label under the CITIX chevron pointing up */
 .site-footer .footer-up {
-  position: relative;
   display: grid;
-  place-items: center;
-  width: clamp(56px, 5vw, 72px);
-  aspect-ratio: 1;
+  justify-items: center;
+  gap: 10px;
   overflow: hidden;
-  border-radius: 50%;
-  color: var(--snow);
+  padding-top: 8px;
+  font-size: 14px;
 }
 
 .footer-up:focus-visible {
@@ -4253,19 +4202,9 @@ html[data-motion="ok"] .lw:not([data-shown]) .lw-fade {
   outline-offset: 4px;
 }
 
-.footer-up-ring {
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgb(255 255 255 / 0.25);
-  border-radius: 50%;
-  transition:
-    background-color 0.5s ease-out,
-    border-color 0.5s ease-out;
-}
-
 .footer-up-arrow {
   position: relative;
-  width: clamp(16px, 1.4vw, 20px);
+  width: 18px;
   height: auto;
   fill: none;
   stroke: currentColor;
@@ -4278,17 +4217,11 @@ html[data-motion="ok"] .lw:not([data-shown]) .lw-fade {
   animation: footer-up-float 2.4s ease-in-out infinite;
 }
 
-/* on hover it flies out of the top and comes back in from below */
+/* on hover it turns Pulse Red, flies out of the top and comes back in from below */
 .footer-up:hover .footer-up-arrow,
 .footer-up:focus-visible .footer-up-arrow {
+  color: var(--pulse);
   animation: footer-up-fly 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (hover: hover) {
-  .footer-up:hover .footer-up-ring {
-    border-color: var(--pulse);
-    background-color: var(--pulse);
-  }
 }
 
 @keyframes footer-up-float {
@@ -4306,10 +4239,10 @@ html[data-motion="ok"] .lw:not([data-shown]) .lw-fade {
     transform: translateY(0);
   }
   45% {
-    transform: translateY(-38px);
+    transform: translateY(-24px);
   }
   46% {
-    transform: translateY(38px);
+    transform: translateY(20px);
   }
   100% {
     transform: translateY(0);

@@ -1,7 +1,7 @@
 """Build the web fonts (WOFF2) from the licensed Gilroy .ttf files.
 
-Gilroy is a commercial font, so neither the .ttf nor the .woff2 files are committed (the repo is public):
-the output folder public/fonts/ is git-ignored. Anyone with the licensed files can rebuild them:
+Gilroy is a commercial font: the .ttf files are never committed. The .woff2 output in public/fonts/ is committed
+since 9 Dec 2026 so the GitHub Pages site shows it (Wassim; the repo is public only for a review). To rebuild:
 
     python scripts/build-fonts.py "C:/Users/wassi/Desktop/DOCS/Internship/01_Brand/Fonts_Gilroy"
 
