@@ -24,10 +24,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   if (!isLocale(lang)) notFound();
   const t = dictionaries[lang];
   const soon = `/${lang}/coming-soon`;
-  const owners = t.reach;
-  const ownerPicture = (file: string, alt: keyof typeof owners.alts) => ({
-    src: `${BASE_PATH}/media/reach/${file}.webp`,
-    alt: owners.alts[alt],
+  const net = t.reach;
+  const netPicture = (file: string, alt: keyof typeof net.alts) => ({
+    src: `${BASE_PATH}/media/network/${file}.webp`,
+    alt: net.alts[alt],
   });
 
   return (
@@ -109,29 +109,30 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               trionn.com/services (pinned line-drawing timeline, closed by black blinds). It opens on the tunnel's white. */}
           <HowWeWork {...t.how} rtl={lang === "ar"} />
 
-          {/* Reach (25 Nov 2026): the 21st.dev CTA with marquee Wassim sent, rebuilt without Tailwind; it fades in on
+          {/* Our network, for brands (25 Nov 2026, new copy 9 Dec): the 21st.dev CTA with marquee Wassim sent, rebuilt
+              without Tailwind; it fades in on
               the black left by How we work's blinds. The button leads to the contact section. */}
           <CtaWithMarquee
-            eyebrow={owners.eyebrow}
-            title={owners.title}
-            lines={owners.lines}
-            cta={owners.cta}
+            eyebrow={net.eyebrow}
+            title={net.title}
+            lines={net.lines}
+            cta={net.cta}
             href="#contact"
-            pause={owners.pause}
-            play={owners.play}
+            pause={net.pause}
+            play={net.play}
             rtl={lang === "ar"}
             rows={[
               [
-                ownerPicture("baloo", "baloo"),
-                ownerPicture("pillar-traffic", "pillarTraffic"),
-                ownerPicture("tom-yas-day", "tomDay"),
-                ownerPicture("pillar-night", "pillarNight"),
+                netPicture("baloo", "baloo"),
+                netPicture("pillar-traffic", "pillarTraffic"),
+                netPicture("tom-yas-day", "tomDay"),
+                netPicture("pillar-night", "pillarNight"),
               ],
               [
-                ownerPicture("jumbo", "jumbo"),
-                ownerPicture("pillar-sunset", "pillarSunset"),
-                ownerPicture("tom-yas-night", "tomNight"),
-                ownerPicture("pillar-station", "pillarStation"),
+                netPicture("jumbo", "jumbo"),
+                netPicture("pillar-sunset", "pillarSunset"),
+                netPicture("tom-yas-night", "tomNight"),
+                netPicture("pillar-station", "pillarStation"),
               ],
             ]}
           />

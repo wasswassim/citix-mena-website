@@ -18,7 +18,7 @@ import {
  *  - in: the heading letters darken one after another as the section arrives (time-based, once revealed);
  *  - scrub: the baseline draws from mark to mark, a turning "x" at its tip; each step fades in as the line reaches it;
  *  - out: black horizontal blinds of uneven height close over the section from the bottom up, ending on the black of
- *    the reach section that follows.
+ *    the network section that follows.
  * Phones and reduced motion: nothing pins, the steps are simply shown.
  *
  * variant "tom" (Tom page, Wassim, 29 Nov 2026: "only the fade in reveal ... and the animation of the steps"): black,
@@ -50,7 +50,7 @@ const STEPS_TO = 0.78;
 const TOM_STEPS_TO = 0.92;
 const OUT_FROM = 0.84;
 // after the blinds have closed the section stays pinned for HOW_HOLD of a screen more (CSS height); the
-// reach section fades in during it, so scrolling back up from there has room before the blinds reopen
+// network section fades in during it, so scrolling back up from there has room before the blinds reopen
 export const HOW_HOLD = 0.25;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));

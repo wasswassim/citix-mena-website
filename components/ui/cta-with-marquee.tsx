@@ -7,7 +7,7 @@ import { HOW_HOLD } from "@/components/HowWeWork";
 /**
  * CTA with marquee, after the 21st.dev component Wassim sent (25 Nov 2026), rebuilt for this site in plain CSS
  * (app/globals.css, .own) without Tailwind: text and a button on one side, two rows of square pictures running in
- * opposite directions on the other. Used for the reach section, straight after How we work.
+ * opposite directions on the other. Used for the network section (for brands), straight after How we work.
  *
  * The button's letters scramble and resolve on hover or focus. A hidden copy of the label keeps its width, and Arabic
  * is left alone because random letters would break its joined forms. The rows run only while the section is on

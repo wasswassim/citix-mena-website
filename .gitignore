@@ -31,7 +31,5 @@ next-env.d.ts
 # Licensed Gilroy web fonts, built locally by scripts/build-fonts.py (commercial font, repo is public)
 /public/fonts/
 
-# Tom page mockups: third-party brand campaigns from the sales deck and Figma widget exports, rebuilt locally by
-# scripts/tom_page_mockups.py (repo is public)
-/media/web/tom/mock/
-/media/web/tom/widgets/
+# Tom page mockups (media/web/tom/mock, widgets) are committed since 9 Dec 2026 so the GitHub Pages site shows them
+# (Wassim). The mock campaigns are the sales deck's third-party brand ads, shown as examples of what runs on Tom.

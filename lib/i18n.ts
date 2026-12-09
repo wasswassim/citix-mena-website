@@ -629,7 +629,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         eyebrow: "Why Tom",
         title: "More than a screen with ads.",
         them: "Standard digital billboard",
-        us: "Tom",
+        us: "Digital Smartboards",
         yes: "Yes",
         no: "No",
         rows: [
@@ -772,8 +772,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
         },
       ],
     },
-    // Reach (25 Nov 2026): copy for brands. The pictures
-    // show our screens in public places: Yas Island, building corners and Oman Oil stations (docs/higgsfield-map.md).
+    // Our network, for brands (Wassim, 9 Dec 2026): the reach of the screens, shown by pictures of them in public
+    // places: Yas Island, building corners and Oman Oil stations.
     reach: {
       eyebrow: "For brands",
       title: "Be seen where the city moves",
@@ -1291,7 +1291,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         citixos: {
           name: "Citix OS",
           tag: "منصة برمجية",
-          text: "تدير Citix OS شبكة اللوحات الذكية كاملة: المحتوى والبيانات والتحليلات في مكان واحد، بتحكم كامل وشفافية للعلامات التجارية والمعلنين.",
+          text: "تدير Citix OS شبكة اللوحات الذكية كاملة: المحتوى والبيانات والتحليلات في مكان واحد، بتحكم كامل وشفافية لشركائنا والمعلنين.",
           alt: "موجة من النقاط الحمراء المضيئة",
           points: ["اختيار الأدوات ومراقبة كل شاشة", "المعلنون يحجزون المواقع ويجدولون الإعلانات", "تقارير مباشرة وإثبات عرض"],
           specs: [],
@@ -1488,7 +1488,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         eyebrow: "لماذا Tom",
         title: "أكثر من شاشة إعلانات.",
         them: "لوحة رقمية تقليدية",
-        us: "Tom",
+        us: "اللوحات الذكية الرقمية",
         yes: "نعم",
         no: "لا",
         rows: [
