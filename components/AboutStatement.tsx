@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef } from "react";
 import Arrow from "@/components/Arrow";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * About statement right after the hero (Wassim, 15 Nov 2026): the layout and scroll motion of the bluesqx intro
@@ -45,7 +46,7 @@ export default function AboutStatement({
     const section = sectionRef.current;
     if (
       !section ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      window.matchMedia(REDUCED_MOTION).matches
     )
       return;
     const words = [...section.querySelectorAll<HTMLElement>(".about-word")];

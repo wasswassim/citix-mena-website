@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Company facts strip between the hero and the About statement (Wassim, 15 Nov 2026): a compact row of counters,
@@ -27,7 +28,7 @@ export default function CompanyFacts({ title, facts }: Props) {
     const section = sectionRef.current;
     if (
       !section ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      window.matchMedia(REDUCED_MOTION).matches
     )
       return;
     // Already scrolled past (e.g. a reload halfway down the page): leave the final numbers in place.

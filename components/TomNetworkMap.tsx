@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Where Tom runs (Wassim, 29 Nov 2026): a live map in the look of the sales deck's network maps (slides 23-25: dark
@@ -147,7 +148,7 @@ export default function TomNetworkMap({
       ]);
       if (cancelled || !boxRef.current) return;
       const reduce = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
+        REDUCED_MOTION,
       ).matches;
       map = new maplibregl.Map({
         container: boxRef.current,
@@ -226,7 +227,7 @@ export default function TomNetworkMap({
     if (!map || !ready) return;
     let alive = true;
     const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
+      REDUCED_MOTION,
     ).matches;
     tomsRef.current.forEach((m) => m.remove());
     tomsRef.current = [];

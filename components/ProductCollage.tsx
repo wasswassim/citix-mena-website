@@ -9,6 +9,7 @@ import SquareUnits from "@/components/SquareUnits";
 import type { Dictionary, Product } from "@/lib/i18n";
 import { productIds, type ProductId } from "@/lib/products";
 import { BASE_PATH } from "@/lib/base-path";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * All products page (Wassim, 25 Nov 2026: "an interactive card collage"), after the products slide of the company's
@@ -76,7 +77,7 @@ type Quote = "closed" | "open" | "closing";
 
 const grow = (g: number) => ({ "--g": g }) as CSSProperties;
 const isProduct = (id: string): id is ProductId => (productIds as readonly string[]).includes(id);
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = () => window.matchMedia(REDUCED_MOTION).matches;
 
 export default function ProductCollage(p: Props) {
   const titleId = useId();

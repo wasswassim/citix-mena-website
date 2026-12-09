@@ -4,6 +4,7 @@ import { geoGraticule10, geoOrthographic, geoPath, type GeoPermissibleObjects } 
 import { useEffect, useRef } from "react";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Wireframe globe (Wassim, 21 Nov 2026), rebuilt from the 21st.dev "Contact with globe" GlobeWireframe
@@ -61,7 +62,7 @@ export function WireframeGlobe({ center, focus, highlight, active, markers, labe
     const ctx = canvas?.getContext("2d");
     if (!wrap || !canvas || !ctx) return;
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduce = window.matchMedia(REDUCED_MOTION);
     const css = getComputedStyle(wrap);
     const color = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
     const C = {

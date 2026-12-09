@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { WireframeGlobe } from "@/components/ui/wireframe-globe";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Our network (Wassim, 17 Nov 2026; globe replaced 21 Nov 2026): where CITIX MENA stands today, between About and Our
@@ -43,7 +44,7 @@ export default function NetworkSection({ eyebrow, title, sub, hint, globeLabel, 
   const [reveal, setReveal] = useState<"off" | "armed" | "in">("off");
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || window.matchMedia(REDUCED_MOTION).matches) return;
     if (el.getBoundingClientRect().top < window.innerHeight * 0.8) return;
     setReveal("armed");
     const io = new IntersectionObserver(

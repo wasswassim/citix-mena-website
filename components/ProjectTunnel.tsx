@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import SquareUnits from "@/components/SquareUnits";
 import { BASE_PATH } from "@/lib/base-path";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Projects tunnel (Wassim, 17 Nov 2026): the idea of the bluesqx "experience" section (cards floating towards you
@@ -165,7 +166,7 @@ export default function ProjectTunnel({ eyebrow, title, sub, hint, cards }: Prop
   const titleId = useId();
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mq = window.matchMedia(REDUCED_MOTION);
     // the 3D layout itself is switched on before paint by html[data-motion="ok"] (lib/loader.ts), so the tall
     // section never jumps in after hydration; this keeps the flag in step if the setting changes later
     const sync = () => {

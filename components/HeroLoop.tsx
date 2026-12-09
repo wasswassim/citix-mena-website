@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BASE_PATH } from "@/lib/base-path";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Hero "Tom" (26 Nov 2026): the New Tom in a desert oasis, an old quarter at night and a city street, one steady camera
  * push-in with hard cuts; the 14.4 s loop is played twice per file (28.8 s). Muted, behind the hero copy.
  * - The poster is a plain <img> rendered on the server (the LCP element); the video fades in over it once playing.
  * - Desktop/landscape gets the 16:9 loop, portrait screens a 9:16 crop centred on Tom.
- * - prefers-reduced-motion: no video at all, the poster stays.
+ * - reduced motion: plays like everywhere else since 9 Dec 2026 (lib/motion.ts); the poster-only branch stays behind it.
  * - Paused while off-screen or while the tab is hidden; not requested before the page has loaded.
  */
 const PORTRAIT = "(max-aspect-ratio: 4/5)";
@@ -24,7 +25,7 @@ export default function HeroLoop({ alt }: { alt: string }) {
 
   // Pick the variant on the client (and again if the screen flips between portrait and landscape).
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduce = window.matchMedia(REDUCED_MOTION);
     const portrait = window.matchMedia(PORTRAIT);
     const pick = () => setVariant(reduce.matches ? null : portrait.matches ? "tall" : "wide");
     // the video waits for the page's load event, so the poster (the LCP image), fonts and scripts come first

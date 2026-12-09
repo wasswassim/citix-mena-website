@@ -47,7 +47,7 @@ export default function GlowStat({
     const stage = stageRef.current;
     const num = numRef.current;
     if (!el || !stage || !num) return;
-    const mq = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const mq = window.matchMedia("all");
     let raf = 0;
     let shown = -1; // the build as drawn: eased toward the scroll's value so wheel steps don't make it jump
     let target = 0;

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Arrow from "@/components/Arrow";
 import { HOW_HOLD } from "@/components/HowWeWork";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * CTA with marquee, after the 21st.dev component Wassim sent (25 Nov 2026), rebuilt for this site in plain CSS
@@ -32,7 +33,7 @@ function ScrambleText({ text, run }: { text: string; run: number }) {
   const [shown, setShown] = useState(text);
   useEffect(() => {
     setShown(text);
-    if (!run || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!run || window.matchMedia(REDUCED_MOTION).matches) return;
     let done = 0;
     const timer = window.setInterval(() => {
       done += 1 / 2;
@@ -81,8 +82,8 @@ export default function CtaWithMarquee({ eyebrow, title, lines, cta, href, pause
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const pinned = window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
+    const reduce = window.matchMedia(REDUCED_MOTION);
+    const pinned = window.matchMedia("(min-width: 900px)");
     let raf = 0;
     const check = () => {
       raf = 0;

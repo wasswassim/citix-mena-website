@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import Arrow from "@/components/Arrow";
 import QuoteForm, { MailIcon, PhoneIcon } from "@/components/QuoteForm";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Contact (v3, Wassim, 21 Nov 2026): the 21st.dev "Let's work together" section rebuilt in plain CSS (no Tailwind or
@@ -68,7 +69,7 @@ export default function ContactCTA(p: Props) {
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduce = window.matchMedia(REDUCED_MOTION);
     let raf = 0;
     const check = () => {
       raf = 0;
@@ -157,7 +158,7 @@ export default function ContactCTA(p: Props) {
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
-    const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = () => window.matchMedia(REDUCED_MOTION).matches;
     const arrive = () => {
       setShown(true);
       setView((v) => (v === "idle" ? "choose" : v));

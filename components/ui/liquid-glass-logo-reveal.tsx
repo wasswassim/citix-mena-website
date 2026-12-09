@@ -3,6 +3,7 @@
 import * as React from "react";
 import { GLSL_COMMON } from "@/lib/liquid-glass";
 import { computeSdf } from "@/lib/sdf";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /*
  * Liquid glass logo reveal: the 21st.dev "Glass Reveal" component, ported for this site (17 Nov 2026).
@@ -830,7 +831,7 @@ function startEngine(wrap: HTMLDivElement, live: React.RefObject<Live>) {
     return null;
   }
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion = window.matchMedia(REDUCED_MOTION).matches;
   let logo: LogoData | null = null;
   let time = reduceMotion ? 1.4 : 0;
   let playing = !reduceMotion;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * "Watch the video" (Wassim, 30 Nov 2026), after the "Watch the film" link under the hero of Apple's product pages:
@@ -23,7 +24,7 @@ type Props = {
 const MS = 650;
 const inset = (t: number, r: number, b: number, l: number, round = 4) =>
   `inset(${t}px ${r}px ${b}px ${l}px round ${round}px)`;
-const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = () => window.matchMedia(REDUCED_MOTION).matches;
 
 export default function VideoDialog({ label, title, close, alt, poster, sources, ratio }: Props) {
   const titleId = useId();

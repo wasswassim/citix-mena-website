@@ -118,7 +118,7 @@ export default function HowWeWork({
     const el = sectionRef.current;
     if (!el) return;
     const mq = window.matchMedia(
-      "(min-width: 900px) and (prefers-reduced-motion: no-preference)",
+      "(min-width: 900px)",
     );
     const n = steps.length;
     let raf = 0;

@@ -5,6 +5,7 @@ import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import Arrow from "@/components/Arrow";
 import SquareUnits from "@/components/SquareUnits";
 import { BASE_PATH } from "@/lib/base-path";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Our Products (Wassim, 15 Nov 2026): the layout and motion of the bluesqx product accordion, rebuilt in our own
@@ -80,7 +81,7 @@ export default function ProductCards({
   const uid = useId();
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mq = window.matchMedia(REDUCED_MOTION);
     const sync = () => setReduced(mq.matches);
     sync();
     mq.addEventListener("change", sync);
@@ -100,7 +101,7 @@ export default function ProductCards({
   const [reveal, setReveal] = useState<"off" | "armed" | "in">("off");
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    if (!el || window.matchMedia(REDUCED_MOTION).matches)
       return;
     if (el.getBoundingClientRect().top < window.innerHeight * 0.8) return;
     setReveal("armed");

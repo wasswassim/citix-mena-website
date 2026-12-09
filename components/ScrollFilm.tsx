@@ -57,7 +57,7 @@ type Props = {
 
 const FW = 1600;
 const FH = 900;
-const MQ = "(min-width: 900px) and (prefers-reduced-motion: no-preference)";
+const MQ = "(min-width: 900px)";
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (x: number) => {
   const t = clamp01(x);

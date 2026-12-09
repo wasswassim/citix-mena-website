@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Text Word Flip, after the 21st.dev component by wensity (https://21st.dev/@wensity/components/text-word-flip),
@@ -64,7 +65,7 @@ export function TextWordFlip({ words, duration = 2200, letterDelay = 0.05, wordD
   const indexRef = useRef(0);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mq = window.matchMedia(REDUCED_MOTION);
     const sync = () => setStill(mq.matches);
     sync();
     mq.addEventListener("change", sync);

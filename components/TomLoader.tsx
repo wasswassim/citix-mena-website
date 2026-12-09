@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { onFilm } from "@/lib/film-progress";
+import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Tom page loading screen (Wassim, 1 Dec 2026): Tom's outline stands in the dark and its screen fills with Pulse Red as
@@ -15,7 +16,7 @@ import { onFilm } from "@/lib/film-progress";
  * with the page load instead. Click, tap or any key skips it. While it is up, wheel, touch and keys are held so the
  * story film under it does not start playing its steps.
  */
-const MQ = "(min-width: 900px) and (prefers-reduced-motion: no-preference)"; // when the film loads (ScrollFilm.tsx)
+const MQ = "(min-width: 900px)"; // when the film loads (ScrollFilm.tsx)
 const MIN_MS = 1100; // the screen never fills faster than this, so the fill reads as a fill
 const MAX_MS = 6500; // never hold the page longer, whatever the network
 const FLASH_MS = 260; // the full screen's flash before the curtain
@@ -45,7 +46,7 @@ export default function TomLoader() {
   // a layout effect, so a loader switched on here covers the page before it is ever painted
   useLayoutEffect(() => {
     const html = document.documentElement;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = window.matchMedia(REDUCED_MOTION).matches;
     // the pre-paint script leaves "on" on a page load; a link inside the site finds the previous page's "off" or nothing
     if (inAppRef.current === null) inAppRef.current = html.dataset.loader !== "on";
     if (inAppRef.current && !still) {
