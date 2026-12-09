@@ -33,7 +33,7 @@ const MEDIA: Record<ProductId, Media> = {
   jumbo: { src: `${P}jumbo.webp`, position: "60% 50%", film: `${F}jumbo` },
   baloo: { src: `${P}baloo.webp`, position: "50% 70%", film: `${F}baloo`, frame: SCREEN },
   // Simba (Wassim, 9 Dec 2026): the whole screen (sales deck video 1), picture and film uncropped
-  simba: { src: `${P}simba.webp`, film: `${F}simba`, frame: { objectFit: "contain" }, whole: true },
+  simba: { src: `${P}simba-whole.webp`, film: `${F}simba-whole`, frame: { objectFit: "contain" }, whole: true },
   tom: { src: `${P}tom.webp`, film: `${F}tom-daynight` },
   jerry: { src: `${P}jerry.webp`, film: `${F}jerry` },
   pillar: { src: `${P}pillar.webp` },
