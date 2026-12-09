@@ -924,7 +924,7 @@ Served from `media/web/collage/` (10 WebP); copies of the originals in `media/so
 | File | Source |
 |---|---|
 | tom, jerry, pillar, jumbo, baloo, citixos | MENA sales deck, product renders |
-| simba (picture and film) | MENA sales deck, videos on slides 51 and 52, right wing only (the middle shows a portrait of a person); the film shows both ads with 0.5 s fades; `media/web/products/simba.*` |
+| simba (picture and film) | Since 9 Dec 2026 (Wassim's pick): the whole screen from the MENA sales deck video 1 (purple ad), first frame as the picture, the 10 s clip at 1280 px as the hover film; the earlier right-wing crop is in media/source/_removed_2026-12-09/ |
 | shark | Since 9 Dec 2026: the red car roof render from the brand book (p. 96) and the Keynote site file, cropped to the screen and car roof, 344 px upscaled to 800 (Wassim's pick); the earlier 300% crop is in media/source/_removed_2026-12-09/ |
 | xone | Crop of the company brief's products slide, slide captions cleaned off; low resolution; shows an Apple ad |
 | smartbox | Brand book p. 103 |

@@ -32,7 +32,7 @@ const SCREEN: CSSProperties = { objectPosition: "calc(50cqw - 41.4cqh) 50%", sca
 const MEDIA: Record<ProductId, Media> = {
   jumbo: { src: `${P}jumbo.webp`, position: "60% 50%", film: `${F}jumbo` },
   baloo: { src: `${P}baloo.webp`, position: "50% 70%", film: `${F}baloo`, frame: SCREEN },
-  // Simba (Wassim, 9 Dec 2026): the whole screen shows, picture and film uncropped
+  // Simba (Wassim, 9 Dec 2026): the whole screen (sales deck video 1), picture and film uncropped
   simba: { src: `${P}simba.webp`, film: `${F}simba`, frame: { objectFit: "contain" }, whole: true },
   tom: { src: `${P}tom.webp`, film: `${F}tom-daynight` },
   jerry: { src: `${P}jerry.webp`, film: `${F}jerry` },
