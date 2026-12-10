@@ -12,7 +12,7 @@ const GlassIconReveal = dynamic(
 );
 
 /**
- * Loading screen (Wassim, 17 Nov 2026): the CITIX X (cut from the official logo, media/web/brand/citix-x.png)
+ * Loading screen (Wassim, 17 Nov 2026): the CITIX X (cut from the official logo, media/web/brand/citix-x-1024.webp)
  * lands as a drop of liquid glass, spreads into a tile, bends into colour and lets go, then the screen slides
  * up to reveal the hero. Same glass maths as the hero cards (lib/liquid-glass.ts).
  *
@@ -75,7 +75,7 @@ export default function SiteLoader({ label }: { label: string }) {
           className="site-loader-glass"
           // the component sets position: relative inline, so the full-screen size must be inline too
           style={{ position: "absolute", inset: 0 }}
-          logo={`${BASE_PATH}/media/brand/citix-x-1024.png`}
+          logo={`${BASE_PATH}/media/brand/citix-x-1024.webp`}
           look="dark"
           originalColors
           loop={false}

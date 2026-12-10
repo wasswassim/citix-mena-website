@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { preconnect } from "react-dom";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 
 /**
@@ -125,6 +126,8 @@ export default function TomNetworkMap({
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
+          // open the connection to the tile server while the map's script downloads (10 Dec 2026, speed)
+          preconnect(new URL(STYLE).origin, { crossOrigin: "anonymous" });
           setNear(true);
           io.disconnect();
         }
