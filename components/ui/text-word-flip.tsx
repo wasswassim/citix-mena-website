@@ -56,11 +56,12 @@ function Word({ text, letterDelay, wordDelay }: { text: string; letterDelay: num
 }
 
 export function TextWordFlip({ words, duration = 2200, letterDelay = 0.05, wordDelay = 0.3, className }: Props) {
-  const [index, setIndex] = useState(0);
+  // each shown word keeps one element from its entry to its exit (same key), so the browser never paints a
+  // fresh copy of it: a fresh copy counted as new page content and pushed Chrome's LCP to ~7.5 s on /ar (10 Dec 2026)
+  const [current, setCurrent] = useState({ i: 0, key: 0 });
   const [leaving, setLeaving] = useState<{ i: number; key: number } | null>(null);
   const rootRef = useRef<HTMLSpanElement>(null);
-  const tick = useRef(0);
-  const indexRef = useRef(0);
+  const currentRef = useRef(current);
 
   useEffect(() => {
     if (words.length < 2) return;
@@ -70,12 +71,11 @@ export function TextWordFlip({ words, duration = 2200, letterDelay = 0.05, wordD
     let clear = 0;
     const id = window.setInterval(() => {
       if (!onScreen || document.hidden) return;
-      const cur = indexRef.current;
-      const next = (cur + 1) % words.length;
-      indexRef.current = next;
-      tick.current += 1;
-      setLeaving({ i: cur, key: tick.current });
-      setIndex(next);
+      const cur = currentRef.current;
+      const next = { i: (cur.i + 1) % words.length, key: cur.key + 1 };
+      currentRef.current = next;
+      setLeaving(cur);
+      setCurrent(next);
       window.clearTimeout(clear);
       clear = window.setTimeout(() => setLeaving(null), EXIT_MS);
     }, Math.max(900, duration));
@@ -90,12 +90,12 @@ export function TextWordFlip({ words, duration = 2200, letterDelay = 0.05, wordD
   return (
     <span ref={rootRef} className={cls} aria-hidden="true">
       {leaving && (
-        <span key={`out-${leaving.key}`} className="word-flip-word is-out">
-          {words[leaving.i]}
+        <span key={leaving.key} className="word-flip-word is-out">
+          <Word text={words[leaving.i]} letterDelay={letterDelay} wordDelay={wordDelay} />
         </span>
       )}
-      <span key={`in-${index}-${tick.current}`} className="word-flip-word is-in">
-        <Word text={words[index]} letterDelay={letterDelay} wordDelay={wordDelay} />
+      <span key={current.key} className="word-flip-word is-in">
+        <Word text={words[current.i]} letterDelay={letterDelay} wordDelay={wordDelay} />
       </span>
     </span>
   );
