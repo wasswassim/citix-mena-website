@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BASE_PATH } from "@/lib/base-path";
-import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Hero "Tom" (26 Nov 2026): the New Tom in a desert oasis, an old quarter at night and a city street, one steady camera
@@ -25,17 +24,14 @@ export default function HeroLoop({ alt }: { alt: string }) {
 
   // Pick the variant on the client (and again if the screen flips between portrait and landscape).
   useEffect(() => {
-    const reduce = window.matchMedia(REDUCED_MOTION);
     const portrait = window.matchMedia(PORTRAIT);
-    const pick = () => setVariant(reduce.matches ? null : portrait.matches ? "tall" : "wide");
+    const pick = () => setVariant(portrait.matches ? "tall" : "wide");
     // the video waits for the page's load event, so the poster (the LCP image), fonts and scripts come first
     if (document.readyState === "complete") pick();
     else window.addEventListener("load", pick, { once: true });
-    reduce.addEventListener("change", pick);
     portrait.addEventListener("change", pick);
     return () => {
       window.removeEventListener("load", pick);
-      reduce.removeEventListener("change", pick);
       portrait.removeEventListener("change", pick);
     };
   }, []);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import { REDUCED_MOTION } from "@/lib/motion";
+import { clipTo, inset } from "@/lib/motion";
 
 /**
  * "Watch the video" (Wassim, 30 Nov 2026), after the "Watch the film" link under the hero of Apple's product pages:
@@ -22,9 +22,6 @@ type Props = {
 };
 
 const MS = 650;
-const inset = (t: number, r: number, b: number, l: number, round = 4) =>
-  `inset(${t}px ${r}px ${b}px ${l}px round ${round}px)`;
-const reduced = () => window.matchMedia(REDUCED_MOTION).matches;
 
 export default function VideoDialog({ label, title, close, alt, poster, sources, ratio }: Props) {
   const titleId = useId();
@@ -37,10 +34,8 @@ export default function VideoDialog({ label, title, close, alt, poster, sources,
 
   // the card's clip that matches the link exactly
   const linkClip = () => {
-    const c = cardRef.current?.getBoundingClientRect();
     const l = linkRef.current?.getBoundingClientRect();
-    if (!c || !l) return inset(0, 0, 0, 0);
-    return inset(l.top - c.top, c.right - l.right, c.bottom - l.bottom, l.left - c.left, l.height / 2);
+    return clipTo(cardRef.current?.getBoundingClientRect(), l, l ? l.height / 2 : 4);
   };
 
   const open = () => {
@@ -55,7 +50,6 @@ export default function VideoDialog({ label, title, close, alt, poster, sources,
       v.currentTime = 0;
       v.play().catch(() => {});
     }
-    if (reduced()) return;
     card.style.transition = "none";
     card.style.clipPath = linkClip();
     card.dataset.phase = "from";
@@ -69,7 +63,7 @@ export default function VideoDialog({ label, title, close, alt, poster, sources,
     const d = dialogRef.current;
     const card = cardRef.current;
     if (!d?.open || d.dataset.closing !== undefined) return;
-    if (!card || reduced()) return d.close();
+    if (!card) return d.close();
     d.dataset.closing = "";
     card.style.clipPath = linkClip();
     card.dataset.phase = "back";

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { onFilm } from "@/lib/film-progress";
-import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Tom page loading screen (Wassim, 1 Dec 2026): Tom's outline stands in the dark and its screen fills with Pulse Red as
@@ -46,10 +45,9 @@ export default function TomLoader() {
   // a layout effect, so a loader switched on here covers the page before it is ever painted
   useLayoutEffect(() => {
     const html = document.documentElement;
-    const still = window.matchMedia(REDUCED_MOTION).matches;
     // the pre-paint script leaves "on" on a page load; a link inside the site finds the previous page's "off" or nothing
     if (inAppRef.current === null) inAppRef.current = html.dataset.loader !== "on";
-    if (inAppRef.current && !still) {
+    if (inAppRef.current) {
       // the pre-paint script never ran: switch the loader and the page's scroll animations on here
       html.dataset.motion = "ok";
       html.dataset.loader = "on";

@@ -4,7 +4,6 @@ import { geoGraticule10, geoOrthographic, geoPath, type GeoPermissibleObjects } 
 import { useEffect, useRef } from "react";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
-import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Wireframe globe (Wassim, 21 Nov 2026), rebuilt from the 21st.dev "Contact with globe" GlobeWireframe
@@ -62,7 +61,6 @@ export function WireframeGlobe({ center, focus, highlight, active, markers, labe
     const ctx = canvas?.getContext("2d");
     if (!wrap || !canvas || !ctx) return;
 
-    const reduce = window.matchMedia(REDUCED_MOTION);
     const css = getComputedStyle(wrap);
     const color = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
     const C = {
@@ -175,7 +173,7 @@ export function WireframeGlobe({ center, focus, highlight, active, markers, labe
       }
 
       if (glide) {
-        const t = reduce.matches ? 1 : Math.min(1, (now - glide.t0) / GLIDE_MS);
+        const t = Math.min(1, (now - glide.t0) / GLIDE_MS);
         const e = ease(t);
         lng = glide.from[0] + (glide.to[0] - glide.from[0]) * e;
         lat = glide.from[1] + (glide.to[1] - glide.from[1]) * e;
@@ -184,14 +182,14 @@ export function WireframeGlobe({ center, focus, highlight, active, markers, labe
           // the sway restarts from its middle so it continues smoothly from the rest position
           swayT0 = now;
         }
-      } else if (!f && !reduce.matches && !dragging) {
+      } else if (!f && !dragging) {
         const s = Math.sin(((now - swayT0) / 1000 / SWAY_PERIOD) * Math.PI * 2);
         lng = rest[0] + s * SWAY_DEG;
         lat = rest[1];
       }
 
       draw();
-      const moving = !!glide || (!f && !reduce.matches) || dragging;
+      const moving = !!glide || !f || dragging;
       if (visible && moving) raf = requestAnimationFrame(frame);
     };
     const kick = () => {
@@ -266,8 +264,6 @@ export function WireframeGlobe({ center, focus, highlight, active, markers, labe
     });
     seen.observe(wrap);
 
-    const onReduce = () => kick();
-    reduce.addEventListener("change", onReduce);
     const props = () => kick();
     wrap.addEventListener("wglobe:update", props);
 
@@ -276,7 +272,6 @@ export function WireframeGlobe({ center, focus, highlight, active, markers, labe
       io.disconnect();
       seen.disconnect();
       ro.disconnect();
-      reduce.removeEventListener("change", onReduce);
       wrap.removeEventListener("wglobe:update", props);
       canvas.removeEventListener("pointerdown", down);
       canvas.removeEventListener("pointermove", move);
@@ -285,7 +280,7 @@ export function WireframeGlobe({ center, focus, highlight, active, markers, labe
     };
   }, []);
 
-  // a prop change (hover) wakes the loop, which may be idle in reduced motion
+  // a prop change (hover) wakes the loop, which may be idle
   useEffect(() => {
     wrapRef.current?.dispatchEvent(new Event("wglobe:update"));
   }, [focus, active, markers]);

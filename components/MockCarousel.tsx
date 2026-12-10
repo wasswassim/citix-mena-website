@@ -8,7 +8,6 @@ import {
   type CSSProperties,
 } from "react";
 import TomMock from "@/components/TomMock";
-import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Card carousel of the Tom page (Wassim, 29 Nov 2026), modelled on the "Get the highlights" gallery of Apple's
@@ -58,8 +57,6 @@ export default function MockCarousel({ id, label, cards, labels }: Props) {
   activeRef.current = active;
 
   useEffect(() => {
-    if (window.matchMedia(REDUCED_MOTION).matches)
-      setPlaying(false);
     const el = rootRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
@@ -79,12 +76,9 @@ export default function MockCarousel({ id, label, cards, labels }: Props) {
     if (!track || !card) return;
     const t = track.getBoundingClientRect();
     const c = card.getBoundingClientRect();
-    const reduce = window.matchMedia(
-      REDUCED_MOTION,
-    ).matches;
     track.scrollBy({
       left: c.left + c.width / 2 - (t.left + t.width / 2),
-      behavior: smooth && !reduce ? "smooth" : "auto",
+      behavior: smooth ? "smooth" : "auto",
     });
   }, []);
 

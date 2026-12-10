@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BASE_PATH } from "@/lib/base-path";
-import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * A Tom mockup from the sales deck (Wassim, 29 Nov 2026): the deck's screen video (288 x 864) under the deck's own
@@ -51,7 +50,7 @@ export default function TomMock({ video, picture, alt, active = true }: Props) {
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    if (play && !window.matchMedia(REDUCED_MOTION).matches) {
+    if (play) {
       v.play().catch(() => {});
     } else {
       v.pause();

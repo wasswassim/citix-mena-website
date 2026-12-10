@@ -1,7 +1,6 @@
 "use client";
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Text Word Flip, after the 21st.dev component by wensity (https://21st.dev/@wensity/components/text-word-flip),
@@ -11,7 +10,7 @@ import { REDUCED_MOTION } from "@/lib/motion";
  *
  * Arabic letters join, so Arabic words are never split into letters: they come in word by word instead.
  * The exit leans toward the reading direction (mirrored in RTL). The cycle pauses while off screen or in a
- * hidden tab; reduced motion shows the first word, still. Decorative: the parent provides the readable text.
+ * hidden tab; Decorative: the parent provides the readable text.
  */
 type Props = {
   words: string[];
@@ -59,21 +58,12 @@ function Word({ text, letterDelay, wordDelay }: { text: string; letterDelay: num
 export function TextWordFlip({ words, duration = 2200, letterDelay = 0.05, wordDelay = 0.3, className }: Props) {
   const [index, setIndex] = useState(0);
   const [leaving, setLeaving] = useState<{ i: number; key: number } | null>(null);
-  const [still, setStill] = useState(false);
   const rootRef = useRef<HTMLSpanElement>(null);
   const tick = useRef(0);
   const indexRef = useRef(0);
 
   useEffect(() => {
-    const mq = window.matchMedia(REDUCED_MOTION);
-    const sync = () => setStill(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-
-  useEffect(() => {
-    if (still || words.length < 2) return;
+    if (words.length < 2) return;
     let onScreen = true;
     const io = new IntersectionObserver(([e]) => (onScreen = e.isIntersecting));
     if (rootRef.current) io.observe(rootRef.current);
@@ -94,16 +84,9 @@ export function TextWordFlip({ words, duration = 2200, letterDelay = 0.05, wordD
       window.clearInterval(id);
       window.clearTimeout(clear);
     };
-  }, [still, words.length, duration]);
+  }, [words.length, duration]);
 
   const cls = className ? `word-flip ${className}` : "word-flip";
-  if (still) {
-    return (
-      <span ref={rootRef} className={cls} aria-hidden="true">
-        <span className="word-flip-word is-still">{words[0]}</span>
-      </span>
-    );
-  }
   return (
     <span ref={rootRef} className={cls} aria-hidden="true">
       {leaving && (

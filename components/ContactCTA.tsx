@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import Arrow from "@/components/Arrow";
 import QuoteForm, { MailIcon, PhoneIcon } from "@/components/QuoteForm";
-import { REDUCED_MOTION } from "@/lib/motion";
+import type { Dictionary } from "@/lib/i18n";
+import { clipTo, inset } from "@/lib/motion";
 
 /**
  * Contact (v3, Wassim, 21 Nov 2026): the 21st.dev "Let's work together" section rebuilt in plain CSS (no Tailwind or
@@ -19,27 +20,7 @@ import { REDUCED_MOTION } from "@/lib/motion";
  *    so the visitor lands on the Call and Email buttons; so does arriving with #contact in the address.
  * The form (components/QuoteForm.tsx) is not connected to a backend yet.
  */
-type Props = {
-  status: string;
-  title: [string, string];
-  sub: string;
-  slogan: string;
-  call: string;
-  email: string;
-  back: string;
-  open: string;
-  talk: string;
-  chooseNote: string;
-  eyebrow: string;
-  formTitle: string;
-  fields: { name: string; company: string; email: string; phone: string; interest: string; message: string };
-  optional: string;
-  interests: string[];
-  choose: string;
-  submit: string;
-  sentNote: string;
-  callHref: string;
-};
+type Props = Dictionary["cta"] & { callHref: string };
 
 type View = "idle" | "choose" | "form" | "closing";
 
@@ -49,8 +30,6 @@ const Chevron = () => (
     <path d="M3 1.5 7.5 6 3 10.5" />
   </svg>
 );
-// the card's clip, as an inset from each edge (px) with the site's corner
-const inset = (t: number, r: number, b: number, l: number) => `inset(${t}px ${r}px ${b}px ${l}px round 4px)`;
 const CARD_MS = 650;
 
 export default function ContactCTA(p: Props) {
@@ -69,11 +48,9 @@ export default function ContactCTA(p: Props) {
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
-    const reduce = window.matchMedia(REDUCED_MOTION);
     let raf = 0;
     const check = () => {
       raf = 0;
-      if (reduce.matches) return setShown(true);
       if (el.getBoundingClientRect().top < window.innerHeight * 0.65) setShown(true);
     };
     const queue = () => {
@@ -92,12 +69,8 @@ export default function ContactCTA(p: Props) {
   const [view, setView] = useState<View>("idle");
 
   // clip of the card that matches the Email button exactly (both are laid out while the card is in the flow)
-  const buttonClip = () => {
-    const card = cardRef.current?.getBoundingClientRect();
-    const btn = emailRef.current?.querySelector(".lw-btn-body")?.getBoundingClientRect();
-    if (!card || !btn) return inset(0, 0, 0, 0);
-    return inset(btn.top - card.top, card.right - btn.right, card.bottom - btn.bottom, btn.left - card.left);
-  };
+  const buttonClip = () =>
+    clipTo(cardRef.current?.getBoundingClientRect(), emailRef.current?.querySelector(".lw-btn-body")?.getBoundingClientRect());
 
   // Email -> form: the card starts clipped to the button and opens to its full size
   useLayoutEffect(() => {
@@ -158,7 +131,6 @@ export default function ContactCTA(p: Props) {
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
-    const reduce = () => window.matchMedia(REDUCED_MOTION).matches;
     const arrive = () => {
       setShown(true);
       setView((v) => (v === "idle" ? "choose" : v));
@@ -166,14 +138,14 @@ export default function ContactCTA(p: Props) {
       // focus Call once the choice shows (not if the form was already open: Call is inert then)
       timer.current = window.setTimeout(() => {
         if (!callRef.current?.closest("[inert]")) callRef.current?.focus({ preventScroll: true });
-      }, reduce() ? 60 : 900);
+      }, 900);
     };
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = e.target instanceof Element ? e.target.closest("a") : null;
       if (!a || a.hash !== "#contact" || a.pathname !== window.location.pathname) return;
       e.preventDefault();
-      el.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" });
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
       if (window.location.hash !== "#contact") window.history.pushState(null, "", "#contact");
       arrive();
     };

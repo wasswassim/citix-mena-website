@@ -9,7 +9,7 @@ import SquareUnits from "@/components/SquareUnits";
 import type { Dictionary, Product } from "@/lib/i18n";
 import { productIds, type ProductId } from "@/lib/products";
 import { BASE_PATH } from "@/lib/base-path";
-import { REDUCED_MOTION } from "@/lib/motion";
+import { clipTo, inset } from "@/lib/motion";
 
 /**
  * All products page (Wassim, 25 Nov 2026: "an interactive card collage"), after the products slide of the company's
@@ -72,14 +72,12 @@ type Props = {
   items: Record<ProductId, Product>;
 };
 
-// the form card's clip, as an inset from each edge (px), and its timing: the same as the contact section's
-const inset = (t: number, r: number, b: number, l: number) => `inset(${t}px ${r}px ${b}px ${l}px round 4px)`;
+// the form card's timing: the same as the contact section's
 const CARD_MS = 650;
 type Quote = "closed" | "open" | "closing";
 
 const grow = (g: number) => ({ "--g": g }) as CSSProperties;
 const isProduct = (id: string): id is ProductId => (productIds as readonly string[]).includes(id);
-const reducedMotion = () => window.matchMedia(REDUCED_MOTION).matches;
 
 export default function ProductCollage(p: Props) {
   const titleId = useId();
@@ -113,7 +111,7 @@ export default function ProductCollage(p: Props) {
       setHovered(null);
       setPaused(true); // until the film really plays
     };
-    if (!("startViewTransition" in document) || reducedMotion()) return apply();
+    if (!("startViewTransition" in document)) return apply();
     const mine = ++turn.current;
     // Opening grows the card into the detail view, closing shrinks it back; while open, the detail view has the name
     flushSync(() => setMorph(from ? null : id));
@@ -183,29 +181,19 @@ export default function ProductCollage(p: Props) {
     for (const id of productIds) {
       const v = films.current[id];
       if (!v) continue;
-      if (id === hovered && !opened && !reducedMotion()) v.play().catch(() => {});
+      if (id === hovered && !opened) v.play().catch(() => {});
       else v.pause();
     }
   }, [hovered, opened]);
   useEffect(() => {
-    if (!reducedMotion()) detailFilm.current?.play().catch(() => {});
+    detailFilm.current?.play().catch(() => {});
   }, [opened]);
 
   // "Get a quote": the form card starts clipped to the button and opens over the text; Back closes it onto the button
-  const buttonClip = () => {
-    const card = quoteCard.current?.getBoundingClientRect();
-    const btn = quoteBtn.current?.getBoundingClientRect();
-    if (!card || !btn) return inset(0, 0, 0, 0);
-    return inset(btn.top - card.top, card.right - btn.right, card.bottom - btn.bottom, btn.left - card.left);
-  };
+  const buttonClip = () => clipTo(quoteCard.current?.getBoundingClientRect(), quoteBtn.current?.getBoundingClientRect());
   useLayoutEffect(() => {
     const card = quoteCard.current;
     if (quote !== "open" || !card) return;
-    if (reducedMotion()) {
-      card.dataset.phase = "to";
-      quoteField.current?.focus({ preventScroll: true });
-      return;
-    }
     card.style.transition = "none";
     card.style.clipPath = buttonClip();
     card.dataset.phase = "from";
@@ -223,7 +211,7 @@ export default function ProductCollage(p: Props) {
       setQuote("closed");
       quoteTimer.current = window.setTimeout(() => quoteBtn.current?.focus({ preventScroll: true }), 60);
     };
-    if (!card || reducedMotion()) return done();
+    if (!card) return done();
     card.style.clipPath = buttonClip();
     card.dataset.phase = "back";
     setQuote("closing");

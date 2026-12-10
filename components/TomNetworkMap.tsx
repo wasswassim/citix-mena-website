@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
-import { REDUCED_MOTION } from "@/lib/motion";
 
 /**
  * Where Tom runs (Wassim, 29 Nov 2026): a live map in the look of the sales deck's network maps (slides 23-25: dark
@@ -147,9 +146,6 @@ export default function TomNetworkMap({
         import("maplibre-gl/dist/maplibre-gl.css"), // its stylesheet arrives with it, never render-blocking
       ]);
       if (cancelled || !boxRef.current) return;
-      const reduce = window.matchMedia(
-        REDUCED_MOTION,
-      ).matches;
       map = new maplibregl.Map({
         container: boxRef.current,
         style: STYLE,
@@ -160,7 +156,7 @@ export default function TomNetworkMap({
         dragRotate: false,
         pitchWithRotate: false,
         touchPitch: false,
-        fadeDuration: reduce ? 0 : 300,
+        fadeDuration: 300,
       });
       map.touchZoomRotate.disableRotation();
       map.addControl(
@@ -226,9 +222,6 @@ export default function TomNetworkMap({
     const map = mapRef.current;
     if (!map || !ready) return;
     let alive = true;
-    const reduce = window.matchMedia(
-      REDUCED_MOTION,
-    ).matches;
     tomsRef.current.forEach((m) => m.remove());
     tomsRef.current = [];
     pinsRef.current.forEach((m) =>
@@ -237,7 +230,7 @@ export default function TomNetworkMap({
     if (!selected) {
       map.fitBounds(OVERVIEW, {
         padding: overviewPadding(map.getContainer(), lang),
-        duration: reduce ? 0 : 1800,
+        duration: 1800,
       });
       return;
     }
@@ -254,7 +247,7 @@ export default function TomNetworkMap({
       },
       maxZoom: 15,
       linear: false,
-      duration: reduce ? 0 : 2400,
+      duration: 2400,
     });
     (async () => {
       const maplibregl = (await import("maplibre-gl")).default;

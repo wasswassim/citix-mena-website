@@ -670,6 +670,9 @@ textarea {
   min-height: 560px;
   overflow: hidden;
   background: var(--black);
+  /* top of the trusted-by block: 87.8% of the hero, but never closer than its own height (label + logos, ~80 px)
+     to the bottom, so short windows (a laptop at 125-150% scaling with the bookmarks bar) never cut the logos */
+  --trusted-top: min(87.8%, 100% - 96px);
 }
 
 .hero-media,
@@ -763,7 +766,7 @@ textarea {
   position: absolute;
   /* one grid (Wassim, 17 Nov 2026): the buttons sit 12 px above the trusted-by label line (its top is at 87.8%),
      on the same gutter as the title and the word flip on the other side */
-  inset-block-end: calc(12.2% + 12px);
+  inset-block-end: calc(100% - var(--trusted-top) + 12px);
   inset-inline-end: var(--gutter);
   align-items: flex-end;
   display: flex;
@@ -772,7 +775,7 @@ textarea {
 
 .trusted {
   position: absolute;
-  inset-block-start: 87.8%;
+  inset-block-start: var(--trusted-top);
   inset-inline: 0;
   text-align: center;
 }
@@ -831,7 +834,7 @@ textarea {
 .hero-flip {
   position: absolute;
   inset-inline-start: var(--gutter);
-  inset-block-end: calc(12.2% + 12px);
+  inset-block-end: calc(100% - var(--trusted-top) + 12px);
   display: flex;
   align-items: center;
   min-height: 30px;
@@ -936,14 +939,14 @@ textarea {
   }
   /* Phones and tablets: buttons start-aligned (the trusted-by label sits below them) */
   .hero-ctas {
-    inset-block-start: 79.4%;
+    inset-block-start: calc(var(--trusted-top) - 8.4%);
     inset-block-end: auto;
     inset-inline: var(--gutter);
     flex-wrap: wrap;
   }
   /* phones and tablets: the word flip sits just above the buttons, which start the line below it */
   .hero-flip {
-    inset-block-end: calc(20.6% + 12px);
+    inset-block-end: calc(100% - var(--trusted-top) + 8.4% + 12px);
   }
 }
 
@@ -961,8 +964,8 @@ textarea {
   .hero-title-wrap {
     inset-block-start: 128px;
   }
-  .trusted {
-    inset-block-start: 86.7%;
+  .hero {
+    --trusted-top: min(86.7%, 100% - 92px);
   }
   .trusted-label {
     font-size: 16px;
@@ -3637,12 +3640,8 @@ html[data-motion="ok"] .lw:not([data-shown]) .lw-fade {
 
 .lw:not([data-view="choose"], [data-view="closing"]) .lw-choose > :not(.lw-buttons),
 .lw:not([data-view="choose"], [data-view="closing"]) .lw-btn {
-  transform: translateY(12px);
-}
-
-.lw:not([data-view="choose"], [data-view="closing"]) .lw-choose > :not(.lw-buttons),
-.lw:not([data-view="choose"], [data-view="closing"]) .lw-btn {
   opacity: 0;
+  transform: translateY(12px);
 }
 
 /* scrolled back above the section: nothing of it stays over How we work */

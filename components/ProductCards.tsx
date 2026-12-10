@@ -5,7 +5,7 @@ import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import Arrow from "@/components/Arrow";
 import SquareUnits from "@/components/SquareUnits";
 import { BASE_PATH } from "@/lib/base-path";
-import { REDUCED_MOTION } from "@/lib/motion";
+import { useReveal } from "@/lib/motion";
 
 /**
  * Our Products (Wassim, 15 Nov 2026): the layout and motion of the bluesqx product accordion, rebuilt in our own
@@ -17,7 +17,7 @@ import { REDUCED_MOTION } from "@/lib/motion";
  * each. A video downloads nothing until its card is open (preload="none", and its still is a lazy <img>
  * underneath instead of a poster attribute, which would load with the page). It plays only while its card is open
  * and the section is on screen; closing pauses it where it is, reopening resumes from that point, and it starts
- * over only when it reaches the end (loop). With reduced motion it never plays: the still stays.
+ * over only when it reaches the end (loop).
  */
 type Card = { name: string; tag: string; text: string; alt: string };
 type Props = {
@@ -75,57 +75,33 @@ export default function ProductCards({
 }: Props) {
   const [open, setOpen] = useState(0);
   const [inView, setInView] = useState(false);
-  const [reduced, setReduced] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const uid = useId();
 
   useEffect(() => {
-    const mq = window.matchMedia(REDUCED_MOTION);
-    const sync = () => setReduced(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
     const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), {
       threshold: 0.15,
     });
     if (sectionRef.current) io.observe(sectionRef.current);
     return () => {
-      mq.removeEventListener("change", sync);
       io.disconnect();
     };
   }, []);
 
   // Reveal (Wassim, 17 Nov 2026): when the row first scrolls into view, the heading fades up and the cards wipe
-  // up from the bottom one after another. Only armed if the section starts below the fold and motion is allowed,
+  // up from the bottom one after another. Only armed if the section starts below the fold,
   // so the cards are never left hidden.
-  const [reveal, setReveal] = useState<"off" | "armed" | "in">("off");
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || window.matchMedia(REDUCED_MOTION).matches)
-      return;
-    if (el.getBoundingClientRect().top < window.innerHeight * 0.8) return;
-    setReveal("armed");
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setReveal("in");
-          io.disconnect();
-        }
-      },
-      { threshold: 0.2 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  const reveal = useReveal(sectionRef);
 
   // Play only while open + on screen; pausing keeps the current time, so reopening resumes from there.
   useEffect(() => {
     videoRefs.current.forEach((v, i) => {
       if (!v) return;
-      if (i === open && inView && !reduced) v.play().catch(() => {});
+      if (i === open && inView) v.play().catch(() => {});
       else v.pause();
     });
-  }, [open, inView, reduced]);
+  }, [open, inView]);
 
   return (
     <section
